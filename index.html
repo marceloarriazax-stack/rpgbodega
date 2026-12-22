@@ -220,6 +220,7 @@ const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0
 
 function andenDe(tx){for(const u of UNIDADES)if(tx>=u.x&&tx<=u.x+3)return u.n;if(tx===EXTRA_X||tx===EXTRA_X+1)return 'extra';return null}
 function zonaDe(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);
+  if(tx>=-22&&tx<=-13&&ty>=21&&ty<=28)return 'Sala de carga de baterías';if(tx>=-22&&tx<=-14&&ty>=31&&ty<=42)return 'Zona de frágiles';if(ty>=1&&ty<=3&&tx>=-17&&tx<=-3)return 'Patio de contenedores';if(ty>=-12&&ty<=-11&&tx>=26&&tx<=33)return 'Paradero';
   if(ty>=24&&ty<=42&&tx>=-12&&tx<=0)return 'Zona de despacho';
   if(tx<0&&ty<HB){if(ty<=3)return 'Andenes · contenedores';if(tx>=VAS.x0&&tx<=VAS.x1&&ty>=VAS.y0&&ty<=VAS.y1)return 'Zona VAS';if(tx<=-14)return 'Entrada · control de guardia';return 'Junto a la oficina'}
   if(ty<YF)return tx>=CART.x0-1&&tx<=CART.x1+2&&ty>=-13?'Carrito La Rojita':'Calle';if(ty===YF||(ty<-2&&tx>=0&&tx<=7))return 'Acceso al complejo';
@@ -246,7 +247,7 @@ function zonaDe(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);
 
 /* ---------- NPC (rellenar con tus descripciones) ---------- */
 const NPCS=[
- {id:'yenny',nombre:'Yenny',x:12.7*T,y:18.6*T,yenny:true,pendiente:false},
+ {id:'yenny',nombre:'Yenny del técnico',x:-15.2*T,y:22.3*T,yenny:true,pendiente:false},
  {id:'tecnico',nombre:'Técnico',x:6.5*T,y:11.4*T,dibujo:'tec',pendiente:false},
  {id:'prevencionista',nombre:'Prevencionista',x:4.5*T,y:12.35*T,dibujo:'prev',pendiente:false},
  {id:'carro1',nombre:'Tía Rosa',carro:true,dibujo:'tiaRosa',x:18.6*T,y:-11.3*T,ropa:'#f4f4f4',chaleco:'#e5484d',casco:'#e5484d',piel:'#d8a47f',pendiente:false},
@@ -325,7 +326,7 @@ let ens=[],fx=[],txt=[],spawnT=0,dialog=null,jugando=false;
 function libreTile(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);return !solid(tx,ty);}
 function cargar(){try{const s=JSON.parse(localStorage.getItem(claveSlot())||'null');if(!s)return;
   Object.assign(P,s.P);Object.assign(Q,s.Q);if(!libreTile(P.x,P.y)||!libre(P.x,P.y,P.r)){P.x=8.5*T;P.y=16.5*T;}if(s.Q2)Object.assign(Q2,s.Q2);if(s.Q3)Object.assign(Q3,s.Q3);if(s.Q4)Object.assign(Q4,s.Q4);if(s.Q5)Object.assign(Q5,s.Q5);if(s.VASJ)Object.assign(VASJ,s.VASJ);if(s.PERDIDAS)PERDIDAS=s.PERDIDAS.filter(b=>!b.llevada);P.items=P.items||{};P.carga=null;P.grua=false;P.transp=false;P.tcajas=null;kills.glitch=kills.glitch||0;kills=s.kills||kills;if(s.RELOJ)Object.assign(RELOJ,s.RELOJ);if(s.DIARIO)Object.assign(DIARIO,s.DIARIO);if(s.PICK)Object.assign(PICK,s.PICK);if(s.EV5)Object.assign(EV5,s.EV5);if(s.KPI)Object.assign(KPI,s.KPI);if(s.TUT)Object.assign(TUT,s.TUT);else TUT.fin=true;if(s.REL)Object.assign(REL,s.REL);if(s.TEMPS)Object.assign(TEMPS,s.TEMPS);if(s.CLIMA)Object.assign(CLIMA,s.CLIMA);if(s.REP)Object.assign(REP,s.REP);else{if(Q.estado==='cobrada')REP.jefe+=15;if(Q2.estado==='cobrada')REP.jefeRecepcion+=15;if(Q3.estado==='cobrada')REP.encargado+=15;if(Q4.estado==='cobrada')REP.encargado+=25;if(Q5.rondas)REP.jefaInv+=Math.min(45,15*Q5.rondas)}}catch(e){}}
-function guardar(){try{localStorage.setItem(claveSlot(),JSON.stringify({P:{x:P.x,y:P.y,hp:P.hp,maxHp:P.maxHp,atk:P.atk,lvl:P.lvl,xp:P.xp,coins:P.coins,guantes:!!P.guantes,items:P.items},Q,Q2,Q3,Q4,Q5,VASJ,PERDIDAS,RELOJ,DIARIO,REP,PICK,CLIMA,EV5,KPI,TUT,REL,TEMPS,kills}))}catch(e){}}
+function guardar(){try{localStorage.setItem(claveSlot(),JSON.stringify({P:{x:P.x,y:P.y,hp:P.hp,maxHp:P.maxHp,atk:P.atk,lvl:P.lvl,xp:P.xp,coins:P.coins,guantes:!!P.guantes,items:P.items},Q,Q2,Q3,Q4,Q5,VASJ,PERDIDAS,RELOJ,DIARIO,REP,PICK,CLIMA,EV5,KPI,TUT,REL,TEMPS,kills,D12:datos12()}))}catch(e){}}
 migrarPartidas();
 
 /* ---------- ENEMIGOS ---------- */
@@ -341,7 +342,7 @@ function spawn(){
   for(let k=0;k<30;k++){
     const tx=12+Math.floor(Math.random()*40),ty=23+Math.floor(Math.random()*19);
     if(solid(tx,ty)||ty<=22)continue;
-    const x=(tx+.5)*T,y=(ty+.5)*T;if(Math.hypot(x-P.x,y-P.y)<320)continue;
+    const x=(tx+.5)*T,y=(ty+.5)*T;if(Math.hypot(x-P.x,y-P.y)<320||cercaMaquina15(x,y))continue;
     let tipo='rata';const r=Math.random();
     if(Q3.estado==='activa'&&Math.random()<.55)tipo='glitch';
     else if(P.lvl>=3&&r<.12)tipo='monta';else if(r<.4)tipo='caja';else if(Q3.estado==='cobrada'&&r<.5)tipo='glitch';
@@ -367,7 +368,7 @@ function desvioInv(w,pts){const out=[];const L=w&&w.n&&w.n.grua?14*T:15.5*T;cons
   return out}
 function rutaA(w,pts){w.ruta=desvioInv(w,pts).map(p=>({x:p[0],y:p[1]}));}
 /* ---------- GUÍAS, CONTENEDORES Y CAMIONES ---------- */
-const PRODUCTOS=[['Almohada viscoelástica','#dfe7f2'],['Alfombra 160x230','#b5562b'],['Cubrecama 2 plazas','#6f8fd8'],['Vela aromática x3','#f3d9a4'],['Peluche oso 40 cm','#c98a4e'],['Lámpara de velador','#f5c518'],['Cojín decorativo','#e5484d'],['Toalla de baño','#3fa7d6'],['Cortina blackout','#4a4e69'],['Sábanas 2 plazas','#c9d6ff'],['Canasto de ropa','#3fb950'],['Bloques de juguete','#ff7ab6']];
+const PRODUCTOS=[['Almohada viscoelástica','#dfe7f2'],['Alfombra 160x230','#b5562b'],['Cubrecama 2 plazas','#6f8fd8'],['Vela aromática x3','#f3d9a4'],['Peluche oso 40 cm','#c98a4e'],['Lámpara de velador','#f5c518'],['Cojín decorativo','#e5484d'],['Toalla de baño','#3fa7d6'],['Cortina blackout','#4a4e69'],['Sábanas 2 plazas','#c9d6ff'],['Canasto de ropa','#3fb950'],['Bloques de juguete','#ff7ab6'],['Juego de vasos x6','#9fe0ff'],['Espejo de pared','#c9d6e8']];
 const COLS_CONT=['#b23a2e','#2e6fb2','#3a8a4a','#c98a2e','#8a3ab2','#2e9ab2','#a33a5c','#6a6f78'];
 let contN=4100;
 const SKU_FIJO=PRODUCTOS.map((p,i)=>String(210000+i*7919));
@@ -504,9 +505,9 @@ const LOCK={};
 const keyCol=s=>'C'+s.sx, keyRack=ax=>'R'+ax;
 function enZona(n,K){if(K[0]==='C'){const sx=+K.slice(1);return Math.abs(n.x-sx)<18&&n.y>7.5*T&&n.y<23.6*T}const ax=+K.slice(1);return Math.abs(n.x-ax)<34&&n.y>22.6*T}
 const colLibre=(s,id)=>{const L=LOCK[keyCol(s)];return (!L||L===id||(WORK[id]&&WORK[id].tipo==='inb'&&WORK[L]&&WORK[L].tipo==='cuad'))&&!enZona(P,keyCol(s))};
-function soltarLocks(){for(const K in LOCK){const id=LOCK[K],w=WORK[id];if(!w){delete LOCK[K];continue}
+function soltarLocks(){for(const K in LOCK){const id=LOCK[K],w=WORK[id];if(!w){if(id==='caido'||String(id).startsWith('inv_'))continue;delete LOCK[K];continue}
   const sigue=(w.slot&&keyCol(w.slot)===K)||(w.destK===K)||enZona(w.n,K)||w.ruta.some(p=>enZona(p,K));if(!sigue)delete LOCK[K]}}
-function radioDe(o){if(o.yenny||(o.id==='tecnico'&&TEC.monta))return 16;return o===P?(P.grua?19:P.transp?13:10):o===GRUA_LIBRE?19:(o.grua?19:o.inb?11:9)}
+function radioDe(o){if(o.yenny||(o.id==='tecnico'&&TEC.monta)||o._veh==='yenny')return 16;if(o.tpe14||o._veh==='tpe')return 14;return o===P?(P.grua?19:P.yenny?16:P.tpe?14:P.transp?13:10):o===GRUA_LIBRE?19:(o.grua?19:o.inb?11:9)}
 function obstaculos(){const L=NPCS.slice();if(jugando)L.push(P);if(!P.grua)L.push(GRUA_LIBRE);return L}
 function bloqueo(o,nx,ny,ro){for(const a of obstaculos()){if(a===o)continue;const ra=radioDe(a),dn=Math.hypot(nx-a.x,ny-a.y),d0=Math.hypot(o.x-a.x,o.y-a.y);if(dn<ro+ra+2&&dn<d0)return a}return null}
 function ocupada(sx,yo){for(const id in WORK){const o=WORK[id].n;if(o===yo)continue;if(WORK[id].slot&&WORK[id].slot.sx===sx)return true;if(Math.abs(o.x-sx)<12&&o.y>7.5*T&&o.y<20*T)return true}return false}
@@ -617,7 +618,7 @@ function updCiclo(dt){updEnojo(dt);soltarLocks();updCamiones(dt);
     }
     else if(w.tipo==='grua'){
       if(w.est==='libre'){w.t-=dt;if(w.t>0)continue;
-        const s=cerca(SLOTS.filter(s=>s.est==='escaneado'&&libreRes(s)),n);
+        const s=cerca(SLOTS.filter(s=>s.est==='escaneado'&&libreRes(s)&&!(esFragil(s.item)&&(s.frT||0)<45)),n);
         if(!s){w.t=1.5;if(Math.hypot(n.x-n.casa.x,n.y-n.casa.y)>4){w.est='casa';const Y=carril(n,n.casa.x-n.x);const pts=[];
             pts.push([n.x,Y]);pts.push([n.casa.x,Y],[n.casa.x,n.casa.y]);rutaA(w,pts)}continue}
         w.slot=s;s.res=id;LOCK[keyCol(s)]=id;w.est='ir';rutaPasillo(w,s);}
@@ -874,16 +875,17 @@ function slotCerca(ok){let b=null,bd=46;for(const s of SLOTS){if(s.res||!ok(s))c
 function rackAlLado(){const tx=P.x/T|0,ty=P.y/T|0;return ty>=24&&tx>=12&&(map[ty][tx-1]===2||map[ty][tx+1]===2||(map[ty][tx-2]===2&&P.x-tx*T<10)||(map[ty][tx+2]===2&&P.x-tx*T>22))}
 function puertaCerca(){if(P.y>6.3*T)return null;for(const u of UNIDADES){if(u.vacio)continue;if(P.x>=u.x*T&&P.x<=(u.x+3)*T)return u}return null}
 function premio(c,xp,txtS,col){P.coins+=c;if(xp)ganarXP(xp);txt.push({x:P.x,y:P.y-40,s:txtS+(c?' +'+c+' 🪙':''),c:col||'#f5b72e',t:1.1});if(c)SFX.moneda()}
-function opcionTrabajo(){const _t=opcionTemp();if(_t)return _t;
+function opcionTrabajo(){const _t14=opcion14();if(_t14)return _t14;const _t=opcionTemp();if(_t)return _t;const _t12=opcion12();if(_t12)return _t12;
   if(!P.grua&&!P.transp&&!P.carga&&!P.tcajas){
     if(Math.hypot(P.x-escC(ESC1).x,P.y-escC(ESC1).y)<62)return {t:'subir al 2.º piso (oficina de inventario)',f:()=>{P.x=(ESC2.x+1.6)*T;P.y=(ESC2.y+1.5)*T;P.face={x:1,y:0};SFX.caja&&SFX.caja();txt.push({x:P.x,y:P.y-40,s:'2.º piso',c:'#9fe0ff',t:1.2})}};
     if(Math.hypot(P.x-escC(ESC2).x,P.y-escC(ESC2).y)<62)return {t:'bajar a la oficina de recepción',f:()=>{P.x=(ESC1.x-.7)*T;P.y=(ESC1.y+1.5)*T;P.face={x:1,y:0};txt.push({x:P.x,y:P.y-40,s:'Oficina de recepción',c:'#9fe0ff',t:1.2})}}}
   if(!P.grua&&!P.transp&&!P.tcajas){const o=opcionGerente()||opcionLuz()||opcionInv()||opcionCasino()||opcionPick();if(o)return o;if(!P.carga&&cercaPanol())return {t:'abrir la ventanilla del pañol de EPP',f:()=>{abrirTienda(TIENDA,'Pañol de EPP'+(descPanol()?' · '+Math.round(descPanol()*100)+'% de descuento':''));SFX.bip()}}}
-  if(P.grua){
-    if(!P.carga){const s=slotCerca(s=>s.est==='escaneado');if(s)return {t:'levantar el pallet escaneado',f:()=>{P.carga={n:s.n};s.est='sin';s.n=0;s.t=4;SFX.alarma();txt.push({x:P.x,y:P.y-40,s:'Pallet arriba',c:'#9fe0ff',t:1})}}
+  if(P.grua){const _b12=opcionBat();if(_b12)return _b12;
+    if(!P.carga){const s=slotCerca(s=>s.est==='escaneado');if(s)return {t:'levantar el pallet escaneado',f:()=>{P.carga={n:s.n,it:s.item||null,fr:esFragil(s.item),tp:!!(s.item&&s.item.temp)};s.est='sin';s.n=0;s.t=4;SFX.alarma();txt.push({x:P.x,y:P.y-40,s:'Pallet arriba',c:'#9fe0ff',t:1})}}
       if(!(P.x<11.6*T&&P.y>20.2*T&&P.y<27.6*T))return {t:'',info:'Lleva la grúa al estacionamiento para bajarte',f:()=>{txt.push({x:P.x,y:P.y-40,s:'Estaciónala en la zona de grúas',c:'#f5b72e',t:1.2})}};
       return {t:'estacionar y bajarte de la grúa',f:()=>{const gx=6.5*T,gy=25.4*T;let ok=false;for(const [ox,oy] of [[-32,0],[32,0],[0,32],[0,-32],[-34,24],[34,24]]){const x=gx+ox,y=gy+oy;if(libre(x,y,P.r)&&!NPCS.some(n=>Math.hypot(n.x-x,n.y-y)<radioDe(n)+12)){P.grua=false;GRUA_LIBRE.x=gx;GRUA_LIBRE.y=gy;GRUA_LIBRE.dir={x:P.face.x,y:P.face.y};P.x=x;P.y=y;ok=true;break}}
         if(!ok)txt.push({x:P.x,y:P.y-40,s:'No hay espacio para bajarte aquí',c:'#e5484d',t:1.2})}}}
+    {const _f12=opcionFragil();if(_f12)return _f12}
     if(rackAlLado())return {t:'guardar el pallet en el rack',f:()=>{P.carga=null;CICLO.almacenados++;regPallet();diario('almacena');SFX.alarma();premio(5,4,'Almacenado ✓','#5fb3ff')}};
     return null}
   if(P.transp){
@@ -895,7 +897,7 @@ function opcionTrabajo(){const _t=opcionTemp();if(_t)return _t;
     if(Math.hypot(TRANSP_LIBRE.x-P.x,TRANSP_LIBRE.y-P.y)<70)return {t:'dejar la transpaleta',f:()=>{P.transp=false}};
     return {t:'',info:'Con la transpaleta: carga cajas en la puerta de un contenedor',f:()=>{}}}
   if(Math.hypot(TRANSP_LIBRE.x-P.x,TRANSP_LIBRE.y-P.y)<46&&!P.carga)return {t:'tomar la transpaleta',f:()=>{P.transp=true;P.tcajas=null;SFX.caja()}};
-  if(Math.hypot(GRUA_LIBRE.x-P.x,GRUA_LIBRE.y-P.y)<48&&!P.carga&&!P.transp)return {t:'subirte a la grúa',f:()=>{P.grua=true;P.x=GRUA_LIBRE.x;P.y=GRUA_LIBRE.y;SFX.claxon()}};
+  if(Math.hypot(GRUA_LIBRE.x-P.x,GRUA_LIBRE.y-P.y)<48&&!P.carga&&!P.transp)return CAR.lic?{t:'subirte a la grúa',f:()=>{BAT.carga=false;P.grua=true;P.x=GRUA_LIBRE.x;P.y=GRUA_LIBRE.y;SFX.claxon()}}:{t:'',info:'Necesitas licencia de grúa: habla con la prevencionista en la oficina',f:()=>{txt.push({x:P.x,y:P.y-40,s:'Sin licencia de grúa',c:'#f5b72e',t:1.2})}};
   if(P.carga==='caja'){const it=P.cItem,u=unidadDe(P.cAnd);const s=slotCerca(s=>unidadDe(s.and)===u&&((s.item===it&&s.est==='cargando'&&s.n<CAP)||s.est==='vacio'));
     if(s)return {t:'dejar la caja de '+it.nom+' en el pallet',f:()=>{P.carga=null;P.cItem=null;SFX.caja();poner(s,it,1);diario('descarga');
       if(s.est==='completo')premio(3,4,'¡Pallet completo!');else premio(1,1,'Caja')}};return null}
@@ -966,6 +968,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
   if(k==='x'&&!TUT.fin&&!MJ){saltarTut();return}
   if(k==='l'&&!MJ&&!dialog&&!tiendaAbierta){abrirLibreta();return}
   if(k==='c'&&!MJ&&!dialog&&!tiendaAbierta){abrirAmigos();return}
+  if(k==='r'&&!MJ&&!dialog&&!tiendaAbierta){abrirCarrera();return}
   if(MJ){mjKey(k);return}
   if(tiendaAbierta){if(k>='1'&&k<='9')comprar(+k-1);else if(k==='e'||k==='escape'||k==='enter')cerrarTienda();return}
   if(k==='e'||(dialog&&(k===' '||k==='enter')))accion();
@@ -1079,7 +1082,7 @@ function cercano(){let best=null,bd=46;
 function accion(){
   if(dialog){avanzar();return}
   const c=cercano(),tr=opcionTrabajo();
-  if(tr&&(!c||P.carga||P.grua||P.transp||(c!==MAQ&&Math.hypot(c.x-P.x,c.y-P.y)>28&&c.id!=='panol'&&!c.carro))){tr.f();return}
+  if(tr&&(!c||P.carga||P.grua||P.transp||P.yenny||P.tpe||(c&&c.veh14)||(c!==MAQ&&Math.hypot(c.x-P.x,c.y-P.y)>28&&c.id!=='panol'&&!c.carro))){tr.f();return}
   if(!c)return;
   if(c.id==='panol'){abrirTienda();return}
   if(c.id==='carro1'||c.id==='carro2'){abrirTienda(CARRO,'Carrito La Rojita');return}
@@ -1093,7 +1096,7 @@ function accion(){
 
 /* ---------- COMBATE ---------- */
 function golpe(){
-  if(dialog||tiendaAbierta||P.cd>0)return;P.cd=.35;P.swing=.15;
+  if(dialog||tiendaAbierta||P.cd>0||P.yenny||P.tpe)return;P.cd=.35;P.swing=.15;
   if(P.grua)SFX.claxon();else SFX.golpe();
   const alc=P.grua?30:24,hx=P.x+P.face.x*alc,hy=P.y+P.face.y*alc;
   if(P.items.escaner&&!P.grua){let best=null,bd=190;for(const e of ens){const vx=e.x-P.x,vy=e.y-P.y,pr=vx*P.face.x+vy*P.face.y;if(pr<20||pr>bd)continue;const perp=Math.abs(vx*P.face.y-vy*P.face.x);if(perp<e.r+8){bd=pr;best=e}}
@@ -1125,7 +1128,7 @@ function dañar(d,de){
   if(P.inv>0)return;if(P.grua)d=Math.ceil(d/2);P.hp-=d;P.inv=.6;SFX.daño();
   const a=Math.atan2(P.y-de.y,P.x-de.x);P.kb.x=Math.cos(a)*240;P.kb.y=Math.sin(a)*240;
   txt.push({x:P.x,y:P.y-16,s:'-'+d,c:'#e5484d',t:.8});
-  if(P.hp<=0){P.hp=P.maxHp;P.coins=Math.floor(P.coins/2);if(P.grua){P.grua=false;GRUA_LIBRE.x=6.5*T;GRUA_LIBRE.y=25.4*T}if(P.carga==='caja'&&P.cItem)P.cItem.restante++;if(P.tcajas){P.tcajas.it.restante+=P.tcajas.n;P.tcajas=null}P.transp=false;if(P.carga==='muestra'&&P.mItem)P.mItem.muestra='pendiente';soltarCargaInv();P.carga=null;P.x=8.5*T;P.y=16.5*T;ens=[];
+  if(P.hp<=0){P.hp=P.maxHp;P.coins=Math.floor(P.coins/2);if(P.grua){P.grua=false;GRUA_LIBRE.x=6.5*T;GRUA_LIBRE.y=25.4*T}soltarVeh14();if(P.carga==='caja'&&P.cItem)P.cItem.restante++;if(P.tcajas){P.tcajas.it.restante+=P.tcajas.n;P.tcajas=null}P.transp=false;if(P.carga==='muestra'&&P.mItem)P.mItem.muestra='pendiente';soltarCargaInv();P.carga=null;P.x=8.5*T;P.y=16.5*T;ens=[];
     decir('Enfermería',['Te desmayaste en el pasillo. Te trajeron a la oficina y perdiste la mitad de tus monedas.']);}
 }
 
@@ -1186,7 +1189,7 @@ function revisarDif(u){
 function abrirConteo(u){MJ={tipo:'conteo',u,n:0,res:null,msg:'',t:0};SFX.bip()}
 function abrirVas(){MJ={tipo:'vas',c:P.vasCaso,paso:'elige',msg:'',t:0,lx:0,v:1,res:null};SFX.caja()}
 function cerrarMJ(){MJ=null}
-function mjKey(k){if(!MJ)return;const M=MJ;
+function mjKey(k){if(!MJ)return;const M=MJ;if(mjKey12(k))return;
   if(M.tipo==='libreta'){if(k==='c'){abrirAmigos();return}if(['l','e','escape','enter',' '].includes(k))cerrarMJ();return}
   if(M.tipo==='amigos'){mjKeyAmigos(k);return}
   if(M.tipo==='resumen'){mjKeyResumen(k);return}
@@ -1232,7 +1235,7 @@ function drawMJ(){if(!MJ)return;const B=mjCaja(),M=MJ;M.btns=[];M.box=B;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='rgba(6,8,12,.6)';ctx.fillRect(0,0,vw*zoom,vh*zoom);
   ctx.setTransform(dpr*B.s,0,0,dpr*B.s,B.x*dpr,B.y*dpr);
   ctx.fillStyle='#151a23';rr(0,0,660,440,14);ctx.fill();ctx.strokeStyle=M.tipo==='vas'?'#9b59f0':M.tipo==='libreta'?'#5fb3ff':'#f5b72e';ctx.lineWidth=2;rr(0,0,660,440,14);ctx.stroke();
-  if(M.tipo==='amigos')drawAmigosMJ(M);else if(M.tipo==='resumen')drawResumenMJ(M);else if(M.tipo==='partida')drawPartidaMJ(M);else if(M.tipo==='opciones')drawOpcionesMJ(M);else if(M.tipo==='tablero')drawTableroMJ(M);else if(M.tipo==='pick')drawPickMJ(M);else if(M.tipo==='film')drawFilmMJ(M);else if(M.tipo==='conteo')drawConteo(M);else if(M.tipo==='libreta')drawLibreta(M);else drawVasMJ(M);
+  if(drawMJ12(M)){}else if(M.tipo==='amigos')drawAmigosMJ(M);else if(M.tipo==='resumen')drawResumenMJ(M);else if(M.tipo==='partida')drawPartidaMJ(M);else if(M.tipo==='opciones')drawOpcionesMJ(M);else if(M.tipo==='tablero')drawTableroMJ(M);else if(M.tipo==='pick')drawPickMJ(M);else if(M.tipo==='film')drawFilmMJ(M);else if(M.tipo==='conteo')drawConteo(M);else if(M.tipo==='libreta')drawLibreta(M);else drawVasMJ(M);
   ctx.setTransform(dpr,0,0,dpr,0,0)}
 function drawConteo(M){const u=M.u;
   ctx.textAlign='left';ctx.font='bold 18px system-ui';ctx.fillStyle='#f5b72e';ctx.fillText('Conteo cíclico · ubicación '+u.cod,20,32);
@@ -1351,7 +1354,7 @@ function nuevoDia(){const js=mezclar(Object.keys(JEFES)).slice(0,3);DIARIO.dia=R
 function diario(t,k){RES.yo[t]=(RES.yo[t]||0)+(k||1);REL.ult[t]=RELOJ.dia;if(!DIARIO.ms)return;for(const m of DIARIO.ms){if(m.ok||m.t!==t)continue;m.h=Math.min(m.n,m.h+(k||1));
   if(m.h>=m.n){m.ok=true;premio(10,8,'Misión del día ✓','#3fb950');subirRep(m.j,10);
     if(!DIARIO.bono&&DIARIO.ms.every(x=>x.ok)){DIARIO.bono=true;P.coins+=15;AVISO={s:'¡Misiones del día completas!',sub:'Bono de 15 monedas',t:3.5,c:'#3fb950'};SFX.nivel()}guardar()}}}
-function updReloj(dt){const antes=RELOJ.min;RELOJ.min+=dt*1.5;
+function updReloj(dt){const antes=RELOJ.min;RELOJ.min+=dt*velReloj();
   const tA=turnoDe(antes),tB=turnoDe(RELOJ.min);
   if(tA!==tB)cerrarTurno(tA);
   if(Math.floor((antes-420)/1440)!==Math.floor((RELOJ.min-420)/1440)){RELOJ.dia++;nuevoDia();AVISO={s:'Día '+RELOJ.dia+' · Turno mañana',sub:'Tienes 3 misiones del día nuevas (L para verlas)',t:4,c:'#f5b72e'};SFX.urgente();guardar()}
@@ -1409,7 +1412,7 @@ function drawLibreta(M){ctx.textAlign='left';ctx.font='bold 18px system-ui';ctx.
     ctx.fillStyle='rgba(255,255,255,.35)';for(const t of [25,50,80])ctx.fillRect(344+296*t/100,y+20,2,12);
     const sig=n<3?(PERKS[id][Math.max(2,n+1)]?'Con '+NIV_REP[Math.max(2,n+1)]+': '+PERKS[id][Math.max(2,n+1)].toLowerCase():''):PERKS[id][3];
     ctx.fillStyle=n>=2?'#b6f28a':'#8d99ab';ctx.font='12px system-ui';ctx.fillText(n>=2?'✓ '+PERKS[id][n]+(n<3?' · Estrella: '+PERKS[id][3].toLowerCase():''):sig,344,y+46)});
-  boton(344,394,146,36,'Compañeros (C)','#ff4d8d','c');boton(500,394,140,36,'Cerrar (L)','#2a3140','escape')}
+  boton(516,12,128,30,'Carrera (R)','#9b59f0','r');boton(344,394,146,36,'Compañeros (C)','#ff4d8d','c');boton(500,394,140,36,'Cerrar (L)','#2a3140','escape')}
 // ---- partidas guardadas ----
 function claveSlot(k){return 'bodegaRPG_s'+(k||SLOT)}
 function migrarPartidas(){try{if(!localStorage.getItem(claveSlot(1))){const v=localStorage.getItem('bodegaRPG_r2')||localStorage.getItem('bodegaRPG_r1');if(v)localStorage.setItem(claveSlot(1),v)}
@@ -1773,7 +1776,7 @@ function rollEv5(){EV5.dia=RELOJ.dia;EV5.temH=(Math.random()<.15&&!esFinMes())?[
 const PE={x0:-19,x1:-3,y0:1,y1:3,cx:-11,cy:2.2};// punto de encuentro, frente a la entrada
 const SIM={est:'nada',t:0,lim:120,llego:0,orig:null,forma:[],extras:[],msg:''};
 const simPausa=()=>SIM.est==='alarma'||SIM.est==='conteo';
-function evacuables(){return NPCS.filter(n=>!n.yenny&&!n.carro&&!n.grua&&!['garita1','garita2'].includes(n.id))}
+function evacuables(){return NPCS.filter(n=>!n.yenny&&!n.veh14&&!n._veh&&!n.carro&&!n.grua&&!['garita1','garita2'].includes(n.id))}
 function empezarSimulacro(){if(SIM.est!=='nada')return;SIM.est='alarma';SIM.t=0;SIM.llego=0;SIM.msg='';ens=[];SIM.orig=new Map();
   const L=evacuables();const prev=L.find(n=>n.id==='prevencionista');const resto=L.filter(n=>n!==prev);
   SIM.extras=NPCS.filter(n=>n.grua&&!n.vacia&&!NPCS.some(m=>m.id==='p_'+n.id)).map(n=>({g:n,q:{id:'sim_'+n.id,nombre:(n.nombre||'Gruero').replace(/^Gruer[oa] /,''),x:n.x,y:n.y,dibujo:{grua1:'gNacho',grua2:'gCami',grua3:'gJean'}[n.id],pendiente:false,face:{x:0,y:-1}}}));
@@ -1954,7 +1957,7 @@ function updRama6(dt){updMusZona(dt);if(P.comeT>0)P.comeT-=dt}
 /* ---------- RAMA 7: CALIDAD ---------- */
 // controles táctiles nuevos (dibujados en el juego), tutorial, menú de opciones con volumen y modo ahorro para celular
 // --- opciones guardadas en el navegador
-const OPC={mus:7,sfx:7,vib:true,mini:true,calidad:'auto',fps:false,resumen:true,temporada:'auto'};
+const OPC={dia:32,mus:7,sfx:7,vib:true,mini:true,calidad:'auto',fps:false,resumen:true,temporada:'auto'};
 try{Object.assign(OPC,JSON.parse(localStorage.getItem('bodegaRPG_opc')||'{}'))}catch(e){}
 function guardarOpc(){try{localStorage.setItem('bodegaRPG_opc',JSON.stringify(OPC))}catch(e){}}
 const esTactil=()=>('ontouchstart' in window)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
@@ -1997,12 +2000,13 @@ function drawTactil(){if(!TC.on||!jugando)return;tcLayout();ctx.setTransform(dpr
     ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=(b.r>30?'bold 15px':'16px')+' system-ui';ctx.fillText(b.id==='b'?etB:b.t,b.x,b.y+5)}
   if(tr&&tr.t){const b=TC.btns[1];ctx.font='bold 11px system-ui';const t=tr.t.length>34?tr.t.slice(0,33)+'…':tr.t,w=ctx.measureText(t).width+16;ctx.fillStyle='rgba(18,22,30,.88)';rr(b.x-w/2,b.y-b.r-30,w,22,11);ctx.fill();ctx.fillStyle='#b6f28a';ctx.fillText(t,b.x,b.y-b.r-15)}}
 // --- menú de opciones (O o ⚙)
-const OPC_FILAS=[{k:'mus',n:'Música',tipo:'num'},{k:'sfx',n:'Efectos de sonido',tipo:'num'},{k:'vib',n:'Vibración (celular)',tipo:'bool'},{k:'mini',n:'Minimapa',tipo:'bool'},{k:'calidad',n:'Calidad gráfica',tipo:'cal'},{k:'fps',n:'Mostrar FPS',tipo:'bool'},{k:'resumen',n:'Resumen al cerrar el turno',tipo:'bool'},{k:'pc',n:'Pantalla completa (F)',tipo:'acc',b:'Activar'},{k:'par',n:'Copia de la partida',tipo:'acc',b:'Abrir'},{k:'temporada',n:'Temporada',tipo:'temp'},{k:'tut',n:'Repetir tutorial',tipo:'acc'}];
+const OPC_FILAS=[{k:'mus',n:'Música',tipo:'num'},{k:'sfx',n:'Efectos de sonido',tipo:'num'},{k:'vib',n:'Vibración (celular)',tipo:'bool'},{k:'mini',n:'Minimapa',tipo:'bool'},{k:'calidad',n:'Calidad gráfica',tipo:'cal'},{k:'fps',n:'Mostrar FPS',tipo:'bool'},{k:'resumen',n:'Resumen al cerrar el turno',tipo:'bool'},{k:'pc',n:'Pantalla completa (F)',tipo:'acc',b:'Activar'},{k:'par',n:'Copia de la partida',tipo:'acc',b:'Abrir'},{k:'dia',n:'Duración del día',tipo:'dia'},{k:'temporada',n:'Temporada',tipo:'temp'},{k:'tut',n:'Repetir tutorial',tipo:'acc'}];
 const CALS=['auto','alta','ahorro'],CAL_N={auto:'Automática',alta:'Alta',ahorro:'Ahorro (celular)'};
 function abrirOpciones(){MJ={tipo:'opciones',sel:0,t:0,msg:''};SFX.bip()}
 function cambiarOpc(i,d){const f=OPC_FILAS[i];if(!f)return;
   if(f.tipo==='num'){OPC[f.k]=Math.max(0,Math.min(10,OPC[f.k]+d));if(f.k==='mus')musVolumen();else SFX.bip()}
   else if(f.tipo==='bool'){OPC[f.k]=!OPC[f.k];if(f.k==='mini'){MINI=OPC.mini;try{localStorage.setItem('bodegaRPG_mini',MINI?'1':'0')}catch(e){}}if(f.k==='vib'&&OPC.vib)vibrar(30)}
+  else if(f.tipo==='dia'){OPC.dia=DIA_OPC[(DIA_OPC.indexOf(OPC.dia||32)+(d<0?3:1))%4];SFX.bip()}
   else if(f.tipo==='temp'){OPC.temporada=TEMPS_L[(TEMPS_L.indexOf(OPC.temporada||'auto')+(d<0?3:1))%4]}
   else if(f.tipo==='cal'){OPC.calidad=CALS[(CALS.indexOf(OPC.calidad)+(d<0?2:1))%3];FPS.bajo=false;FPS.lento=0;resize()}
   else if(f.tipo==='acc'&&f.k==='pc'){pantallaCompleta();return}
@@ -2016,12 +2020,12 @@ function mjKeyOpciones(k){const M=MJ;
   else if(k==='arrowleft'||k==='a'||k==='-')cambiarOpc(M.sel,-1);else if(k==='arrowright'||k==='d'||k==='+'||k==='e'||k===' ')cambiarOpc(M.sel,1)}
 function drawOpcionesMJ(M){ctx.textAlign='left';ctx.fillStyle='#f5b72e';ctx.font='bold 20px system-ui';ctx.fillText('⚙ Opciones',24,38);
   ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Flechas para elegir y cambiar · O o Esc para cerrar · también puedes tocar',24,60);
-  OPC_FILAS.forEach((f,i)=>{const y=64+i*31;ctx.fillStyle=i===M.sel?'#222b3a':'#1a202b';rr(20,y,620,28,8);ctx.fill();if(i===M.sel){ctx.strokeStyle='#f5b72e';ctx.lineWidth=1.5;rr(20,y,620,28,8);ctx.stroke()}
+  OPC_FILAS.forEach((f,i)=>{const y=62+i*29;ctx.fillStyle=i===M.sel?'#222b3a':'#1a202b';rr(20,y,620,27,8);ctx.fill();if(i===M.sel){ctx.strokeStyle='#f5b72e';ctx.lineWidth=1.5;rr(20,y,620,27,8);ctx.stroke()}
     ctx.fillStyle='#e9eef5';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText(f.n,36,y+19);
     if(f.tipo==='num'){boton(330,y+2,36,24,'−','#2a3140','o:'+i+':-1');for(let k=0;k<10;k++){ctx.fillStyle=k<OPC[f.k]?'#3fb950':'#2a3140';ctx.fillRect(378+k*17,y+8,13,14)}boton(552,y+2,36,24,'+','#2a3140','o:'+i+':1');ctx.fillStyle='#c9d1dc';ctx.font='bold 13px system-ui';ctx.textAlign='right';ctx.fillText(String(OPC[f.k]),628,y+19)}
     else if(f.tipo==='bool'){boton(470,y+2,150,24,OPC[f.k]?'Sí':'No',OPC[f.k]?'#3fb950':'#2a3140','o:'+i+':1')}
     else if(f.tipo==='cal'){boton(400,y+2,220,24,CAL_N[OPC.calidad]+(OPC.calidad==='auto'?(ahorro()?' · ahorro':' · alta'):''),'#2a3140','o:'+i+':1')}
-    else if(f.tipo==='temp')boton(400,y+2,220,24,TEMP_N[OPC.temporada||'auto']+((OPC.temporada||'auto')==='auto'?' · '+TEMP_N[temporada()]:''),'#2a3140','o:'+i+':1');else boton(470,y+2,150,24,f.b||'Empezar','#2a3140','o:'+i+':1')});
+    else if(f.tipo==='dia')boton(400,y+2,220,24,(OPC.dia||32)+' minutos por día','#2a3140','o:'+i+':1');else if(f.tipo==='temp')boton(400,y+2,220,24,TEMP_N[OPC.temporada||'auto']+((OPC.temporada||'auto')==='auto'?' · '+TEMP_N[temporada()]:''),'#2a3140','o:'+i+':1');else boton(470,y+2,150,24,f.b||'Empezar','#2a3140','o:'+i+':1')});
   ctx.fillStyle='#8d99ab';ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText('Imágenes por segundo ahora: '+FPS.v+(ahorro()?' · modo ahorro activo':''),24,422)}
 // --- tutorial para partidas nuevas
 const TUT={paso:0,fin:false,t:0,x0:null,y0:null,k0:0,lib:false};
@@ -2122,7 +2126,7 @@ function cerrarTurno(t){if(!RES.ini){RES.ini=resSnap();return}
   r.dice=est===3?['¡Buen turno! Pasamos la meta de pallets por hora.','Así me gusta: los andenes quedaron despejados.'][rnd(2)]:
     est===2?['Turno decente, pero se puede apurar un poco el escaneo.','Ni tan mal. Mañana apuramos esas muestras a la cubiscan.'][rnd(2)]:
     ['Turno lento: los pallets se quedaron esperando en los andenes.','Hay que mover más pallets por hora. Ayuda a escanear y a guardar.'][rnd(2)];
-  RES.pend=r;RES.hist.unshift(r);RES.hist.length=Math.min(RES.hist.length,6);
+  RES.pend=r;if(r.est===3)CAR.cnt.turno3=(CAR.cnt.turno3||0)+1;RES.hist.unshift(r);RES.hist.length=Math.min(RES.hist.length,6);
   RES.ini=resSnap();RES.yo={};RES.xp=0}
 function updRama8(dt){if(!RES.ini)RES.ini=resSnap();
   if(RES.pend&&!MJ&&!dialog&&!tiendaAbierta&&jugando&&SIM.est==='nada'){const r=RES.pend;RES.pend=null;
@@ -2326,7 +2330,7 @@ function update(dt){PASO_N++;
   if(!jugando)return;
   if(tiendaAbierta){hud();return}
   if(MJ){updMJ(dt);hud();return}
-  updReloj(dt);if(!simPausa())updGBreak(dt);updDespacho(dt);updEv5(dt);updRama6(dt);updRama8(dt);updRama9(dt);updRama10(dt);updRama11(dt);updTut(dt);updChoferesCharla(dt);
+  updReloj(dt);if(!simPausa())updGBreak(dt);updDespacho(dt);updEv5(dt);updRama6(dt);updRama8(dt);updRama9(dt);updRama10(dt);updRama11(dt);updRama12(dt);updRama13(dt);updRama14(dt);updTut(dt);updChoferesCharla(dt);
   if(Q5.espera>0)Q5.espera-=dt;
   if(!libre(P.x,P.y,P.r))desatascar();
   P.cd=Math.max(0,P.cd-dt);P.swing=Math.max(0,P.swing-dt);P.inv=Math.max(0,P.inv-dt);
@@ -2336,24 +2340,24 @@ function update(dt){PASO_N++;
   const m=Math.hypot(mx,my);
   if(m>.1){mx/=Math.max(1,m);my/=Math.max(1,m);P.face={x:mx/(m>1?1:m)||0,y:my/(m>1?1:m)||0};
     const fm=Math.hypot(P.face.x,P.face.y)||1;P.face.x/=fm;P.face.y/=fm;
-    const vel=P.grua?175:150*(P.items.zapatos?1.2:1)*(P.transp?(P.tcajas?.75:.9):1)*(CLIMA.moj>=.6?.85:1);const ox=P.x,oy=P.y;mover(P,mx*vel*dt,my*vel*dt);
-    if(Math.hypot(P.x-ox,P.y-oy)<vel*dt*.25){P.atasco=(P.atasco||0)+dt;if(P.atasco>.45){P.fant=.7;P.atasco=0}}else P.atasco=0;}
+    const vel=P.yenny?((P.alza||0)>0||P.subir?0:85):P.tpe?((P.pal||0)>0||P.subir?0:205):P.grua?175*batFactor():150*(P.items.zapatos?1.2:1)*(P.transp?(P.tcajas?.75:.9):1)*(CLIMA.moj>=.6?.85:1);const ox=P.x,oy=P.y;mover(P,mx*vel*dt,my*vel*dt);
+    if(Math.hypot(P.x-ox,P.y-oy)<vel*dt*.25){choqueGrua();P.atasco=(P.atasco||0)+dt;if(P.atasco>.45){P.fant=.7;P.atasco=0}}else P.atasco=0;}
   P.fant=Math.max(0,(P.fant||0)-dt);
   mover(P,P.kb.x*dt,P.kb.y*dt);P.kb.x*=.82;P.kb.y*=.82;
 
   if(!simPausa()){updInbound(dt);updEvento(dt);updJefeFinal(dt);updTec(dt);updCharlas(dt);updReunion(dt);updPaseo(dt);}
   P.scanT=Math.max(0,P.scanT-dt);if(LASER){LASER.t-=dt;if(LASER.t<=0)LASER=null}
-  spawnT-=dt;if(spawnT<=0){spawnT=2.2;if(!simPausa())spawn();}
+  maquinasMov(dt);spawnT-=dt;if(spawnT<=0){spawnT=2.2;if(!simPausa())spawn();}
   for(const e of ens){
     e.hitCd=Math.max(0,e.hitCd-dt);e.flash=Math.max(0,e.flash-dt);
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy);
     let vx=0,vy=0;
-    if(d<260&&!dialog){vx=dx/d;vy=dy/d}
+    const _hu=huir14(e);e.huye=Math.max(0,(e.huye||0)-dt);if(_hu){vx=_hu.x;vy=_hu.y;e.huye=.5}else if(e.huye>0){vx=e.hvx||0;vy=e.hvy||0}else if(d<260&&!dialog&&(e.t==='madre'||!enMaquina14())){vx=dx/d;vy=dy/d}if(_hu){e.hvx=vx;e.hvy=vy}
     else{e.wt-=dt;if(e.wt<=0){e.wt=1+Math.random()*2;const a=Math.random()*6.28;e.wx=Math.cos(a)*.5;e.wy=Math.sin(a)*.5}vx=e.wx;vy=e.wy}
     if(e.t==='glitch'||e.t==='madre'){const M=e.t==='madre',ira=M&&e.hp<e.max/2;e.tp=(e.tp==null?1+Math.random()*2:e.tp)-dt;if(e.tp<=0){e.tp=M?(ira?1.6:2.8)+Math.random():1.2+Math.random()*2;for(let k=0;k<8;k++){const a=Math.random()*6.28,R=M?90:48,nx=e.x+Math.cos(a)*R,ny=e.y+Math.sin(a)*R;if(libre(nx,ny,e.r)){for(let q=0;q<6;q++)fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,t:.3,c:q%2?'#ff2a6d':'#05d9e8'});e.x=nx;e.y=ny;break}}}}
-    const sp=e.t==='madre'&&e.hp<e.max/2?e.spd*1.5:e.spd;const kbm=e.t==='madre'?.25:1;
+    const sp=(e.t==='madre'&&e.hp<e.max/2?e.spd*1.5:e.spd)*(e.huye>0?1.4:1);const kbm=e.t==='madre'?.25:1;
     mover(e,vx*sp*dt+e.kb.x*kbm*dt,vy*sp*dt+e.kb.y*kbm*dt);e.kb.x*=.8;e.kb.y*=.8;
-    if(d<e.r+P.r+2&&e.hitCd<=0&&!dialog){e.hitCd=.9;dañar(e.dmg,e);}
+    if(d<e.r+P.r+2&&e.hitCd<=0&&!dialog&&(e.t==='madre'||!enMaquina14())){e.hitCd=.9;dañar(e.dmg,e);}
   }
   for(const f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.t-=dt}fx=fx.filter(f=>f.t>0);
   for(const t of txt){t.y-=28*dt;t.t-=dt}txt=txt.filter(t=>t.t>0);
@@ -2785,7 +2789,7 @@ function elegirReparo(){const ops=[];
   ops.push({tipo:'pie',n:'la cubiscan',ruta:SALIDA.concat([[12.5,10.3]]),chispa:{x:CUBI.x,y:CUBI.y-10}});
   ops.push({tipo:'pie',n:'la máquina de café',ruta:[[8.5,11.55]],chispa:{x:MAQ.x,y:MAQ.y-6}});
   const f=FOCOS[Math.floor(Math.random()*FOCOS.length)];
-  for(let i=0;i<2;i++)ops.push({tipo:'yenny',n:f.n,foco:f,ruta:SALIDA.concat([[12.2,17.6]]),yruta:f===FOCOS[0]?[[13,12.4],[19.8,12.4]]:[[13,13.8]]});
+  for(let i=0;i<2;i++)ops.push({tipo:'yenny',n:f.n,foco:f,ruta:SALIDA.concat(TEC_A_SALA),yruta:SALA_A_REC.concat(f===FOCOS[0]?[[13,12.4],[19.8,12.4]]:[[13,13.8]])});
   return ops[Math.floor(Math.random()*ops.length)]}
 function repDecir(n,arr){if(!libreEsc('rep'))return;tomar('rep',3);burbuja(n,arr[Math.floor(Math.random()*arr.length)],2.9,'#1e3a8a')}
 function updReparar(dt,n){const R=TEC.rep;if(!R)return false;const yen=nId('yenny');
@@ -2795,7 +2799,7 @@ function updReparar(dt,n){const R=TEC.rep;if(!R)return false;const yen=nId('yenn
         if(yen){const i=NPCS.indexOf(yen);if(i>=0)NPCS.splice(i,1)}n.x=YENNY_CASA.x;n.y=YENNY_CASA.y;TEC.monta=true;TEC.alza=0;n._monta=true;R.foco.ok=false;
         TEC.est='yenny_ida';TEC.w={n,ruta:R.yruta.map(([x,y])=>({x:x*T,y:y*T})),dir:{x:0,y:1},bob:0};repDecir(n,REP_FOCO.ini)}}
     return true}
-  if(TEC.est==='yenny_ida'){if(caminar(TEC.w,dt,38)){TEC.est='alzar'}return true}
+  if(TEC.est==='yenny_ida'){if(caminar(TEC.w,dt,52)){TEC.est='alzar'}return true}
   if(TEC.est==='alzar'){TEC.alza=Math.min(34,TEC.alza+dt*20);if(TEC.alza>=34){TEC.est='reparando';TEC.lt=8;n._trabaja=true;repDecir(n,REP_FOCO.med)}return true}
   if(TEC.est==='reparando'){TEC.lt-=dt;TEC.chT=(TEC.chT||0)-dt;
     if(TEC.chT<=0){TEC.chT=.12;const c=R.tipo==='yenny'?{x:n.x+6,y:n.y-TEC.alza-46}:R.chispa;for(let k=0;k<3;k++)TEC.chispas.push({x:c.x,y:c.y,vx:(Math.random()-.5)*90,vy:-Math.random()*70,t:.5})}
@@ -2805,9 +2809,9 @@ function updReparar(dt,n){const R=TEC.rep;if(!R)return false;const yen=nId('yenn
       else{TEC.est='vuelta_rep';TEC.w={n,ruta:R.ruta.slice(0,-1).reverse().concat([[6.5,11.4]]).map(([x,y])=>({x:x*T,y:y*T})),dir:{x:0,y:1},bob:0}}}
     return true}
   if(TEC.est==='bajar'){TEC.alza=Math.max(0,TEC.alza-dt*24);if(TEC.alza<=0){TEC.est='yenny_vuelta';TEC.w={n,ruta:R.yruta.slice(0,-1).reverse().concat([[YENNY_CASA.x/T,YENNY_CASA.y/T]]).map(([x,y])=>({x:x*T,y:y*T})),dir:{x:0,y:1},bob:0}}return true}
-  if(TEC.est==='yenny_vuelta'){if(caminar(TEC.w,dt,38)){// se baja
+  if(TEC.est==='yenny_vuelta'){if(caminar(TEC.w,dt,52)){// se baja
       TEC.monta=false;n._monta=false;NPCS.push(yen||{id:'yenny',nombre:'Yenny',x:YENNY_CASA.x,y:YENNY_CASA.y,yenny:true,pendiente:false});const y2=nId('yenny');y2.x=YENNY_CASA.x;y2.y=YENNY_CASA.y;
-      n.x=12.2*T;n.y=17.6*T;TEC.est='vuelta_rep';TEC.w={n,ruta:R.ruta.slice(0,-1).reverse().concat([[6.5,11.4]]).map(([x,y])=>({x:x*T,y:y*T})),dir:{x:0,y:1},bob:0}}return true}
+      n.x=YENNY_CASA.x;n.y=YENNY_CASA.y+36;TEC.est='vuelta_rep';TEC.w={n,ruta:R.ruta.slice(0,-1).reverse().concat([[6.5,11.4]]).map(([x,y])=>({x:x*T,y:y*T})),dir:{x:0,y:1},bob:0}}return true}
   if(TEC.est==='vuelta_rep'){if(caminar(TEC.w,dt,60)){TEC.est='sentado';TEC.rep=null;TEC.t=18+Math.random()*16;n.x=TEC.casa.x;n.y=TEC.casa.y}return true}
   return false}
 function drawYenny(x,y,h,parte){// parte: 'base' (todo hasta la plataforma) o 'frente' (baranda delantera)
@@ -3038,7 +3042,7 @@ function updTemblor(dt){if(TEMB.est==='sismo'){TEMB.t+=dt;vibrar(30);
 function opcionTemp(){if(P.grua||P.transp||P.carga)return null;
   if(temporada()==='patrias'&&!enPiso2()&&cercaFonda())return {t:'comprar en la fonda',f:()=>{abrirTienda(FONDA,'Fonda La Bodeguita');SFX.bip()}};
   return null}
-function objTemp(){if(TEMB.est==='revisar'){const L=TEMB.racks.filter(r=>!r.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(L.length)return {x:L[0].x,y:L[0].y,n:'Rack a revisar'}}return null}
+function objTemp(){if(TEMB.est==='revisar'){const L=TEMB.racks.filter(r=>!r.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(L.length)return {x:L[0].x,y:L[0].y,n:'Rack a revisar'}}return obj12()}
 // --- amigo secreto de Navidad
 const rondaAS=()=>Math.floor((RELOJ.dia-1)/4),diaOnce=r=>r*4+4;
 const horaOnce=()=>{const h=horaDia();return h>=18&&h<19.5};
@@ -3098,6 +3102,839 @@ function drawCasinoTemp(){const tm=temporada();if(tm==='navidad'){arbolito(-21.3
 
 
 
+/* ---------- RAMA 12: CARRERA Y PROGRESO, OPERACIÓN MÁS REAL, BODEGA Y MAPA, DÍAS MÁS LARGOS ---------- */
+// --- duración del día: minutos reales que dura un día del juego (antes 16)
+const DIA_OPC=[16,24,32,48];
+function velReloj(){return 1440/((OPC.dia||32)*60)}
+// --- mapa nuevo: sala de carga de baterías y zona de frágiles a la izquierda del despacho
+const SALA_BAT={x0:-22,x1:-14,y0:21,y1:28,bahias:[{x:-20.0,y:22.5,c:[-22,22]},{x:-20.0,y:26.5,c:[-22,26]}]};
+const ZFRAG={x0:-22,x1:-14,y0:31,y1:42,racks:[{x0:-22,x1:-21,y0:32,y1:39},{x0:-17,x1:-16,y0:32,y1:39}]};
+for(let y=SALA_BAT.y0;y<=SALA_BAT.y1;y++)for(let x=SALA_BAT.x0;x<=SALA_BAT.x1;x++)set(x,y,0);
+for(let y=26;y<=28;y++)set(-13,y,0);
+for(const b of SALA_BAT.bahias)set(b.c[0],b.c[1],8);
+for(let y=ZFRAG.y0;y<=ZFRAG.y1;y++)for(let x=ZFRAG.x0;x<=ZFRAG.x1;x++)set(x,y,0);
+for(let y=35;y<=37;y++)set(-13,y,0);
+for(const r of ZFRAG.racks)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)set(x,y,8);
+// mesón de devoluciones en el despacho
+const MESON={x0:-11,x1:-9,y:33};for(let x=MESON.x0;x<=MESON.x1;x++)set(x,MESON.y,8);
+// patio de contenedores en la explanada frente a la entrada
+const CONT12=[{x0:-16,x1:-12,y0:1,y1:2},{x0:-9,x1:-5,y0:1,y1:2}];
+for(const c of CONT12)for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++)set(x,y,8);
+// paradero de la micro de acercamiento, en la vereda de la calle
+const PARAD={x0:28,x1:31,y:-11};
+
+// --- productos frágiles y de temporada
+const FRAG_NOM=new Set(['Juego de vasos x6','Espejo de pared','Lámpara de velador','Vela aromática x3','Esferas de vidrio x12']);
+const esFragil=it=>!!(it&&FRAG_NOM.has(it.nom));
+const PROD_TEMP={navidad:[['Árbol de Navidad 1,8 m','#2f8f4e'],['Luces LED x200','#f5c518'],['Esferas de vidrio x12','#e5484d']],
+ patrias:[['Guirnalda tricolor','#2f6fd0'],['Mantel de fonda','#e5484d'],['Banderín chileno','#f4f4f4']],
+ verano:[['Piscina inflable','#3fa7d6'],['Quitasol de playa','#f5c518'],['Ventilador de pie','#9aa3ad']],
+ invierno:[['Frazada polar','#9b59f0'],['Guatero de goma','#e5484d'],['Cortina térmica','#4a4e69']],
+ escolar:[['Mochila escolar','#2f6fd0'],['Lámpara de escritorio','#f5c518'],['Organizador de útiles','#3fb950']]};
+const TEMP_PROD_N={navidad:'Navidad',patrias:'Fiestas Patrias',verano:'verano',invierno:'invierno',escolar:'vuelta a clases'};
+function tempProd(){const t=temporada();if(t==='navidad'||t==='patrias')return t;if(OPC.temporada&&OPC.temporada!=='auto')return null;const m=new Date().getMonth();return m<=1?'verano':m===2?'escolar':(m>=5&&m<=7)?'invierno':null}
+const _nuevaGuia12=nuevaGuia;
+nuevaGuia=function(){const g=_nuevaGuia12();const tp=tempProd();
+  if(tp&&Math.random()<.45){const L=PROD_TEMP[tp],p=L[rnd(L.length)],it=g.items[g.items.length-1];it.nom=p[0];it.col=p[1];it.sku=String(300000+rnd(90000));it.temp=tp}
+  return g};
+
+// --- carrera: cargos, licencia, sueldo y medallas
+const CARGOS=[
+ {n:'Practicante',sueldo:15,casco:'#f5d02e',req:[]},
+ {n:'Operario de bodega',sueldo:25,casco:'#f5d02e',req:[['nivel',3],['dias',2]]},
+ {n:'Operador de grúa',sueldo:35,casco:'#ff8c1a',req:[['nivel',5],['lic'],['pal',15]]},
+ {n:'Líder de andén',sueldo:48,casco:'#f4f4f4',req:[['nivel',8],['med',3],['rep','jefeRecepcion',2]]},
+ {n:'Supervisor de turno',sueldo:62,casco:'#2f6fd0',req:[['nivel',12],['med',6],['dias',10]]},
+ {n:'Jefe de bodega',sueldo:80,casco:'#f4f4f4',ropa:'#dfe5ee',req:[['nivel',16],['med',9],['estrellas',2]]}];
+const CAR={cargo:0,lic:false,cnt:{},med:{},dias:0,diaPago:0,hoy:{pal:0},misAyer:0,ascAviso:-1};
+function carDefault(){Object.assign(CAR,{cargo:0,lic:false,cnt:{},med:{},dias:0,diaPago:RELOJ.dia,hoy:{pal:0},misAyer:0,ascAviso:-1})}
+const cn=t=>CAR.cnt[t]||0;
+const cargoN=()=>(CARGOS[CAR.cargo]||CARGOS[0]).n;
+function ropaJugador(){const c=CARGOS[CAR.cargo]||CARGOS[0];return {ropa:c.ropa||'#2b5f8f',chaleco:'#ff8c1a',casco:c.casco,piel:'#d9a77c'}}
+function choferJugador(){const c=ropaJugador();return {casco:c.casco,ropa:c.ropa,piel:c.piel}}
+const MEDALLAS=[
+ {id:'pal1',n:'Primer pallet',d:'Guarda tu primer pallet',l:'1',c:'#5fb3ff',ok:()=>cn('almacena')>=1},
+ {id:'pal50',n:'Grúa de oro',d:'Guarda 50 pallets',l:'50',c:'#f5b72e',ok:()=>cn('almacena')>=50},
+ {id:'ratas',n:'Cazarratas',d:'Saca 30 ratas',l:'R',c:'#9aa3ad',ok:()=>(kills.rata||0)>=30},
+ {id:'pick',n:'Picker veloz',d:'Despacha 10 pedidos',l:'P',c:'#ff7ab6',ok:()=>cn('pedido')>=10},
+ {id:'conteo',n:'Ojo de inventario',d:'Cuenta 15 ubicaciones',l:'C',c:'#3fb950',ok:()=>cn('conteo')>=15},
+ {id:'fragil',n:'Manos de seda',d:'Guarda 8 frágiles sin quebrar',l:'F',c:'#9fe0ff',ok:()=>cn('fragil')>=8},
+ {id:'devol',n:'Devoluciones al día',d:'Clasifica 10 devoluciones',l:'D',c:'#d08bff',ok:()=>cn('devolOk')>=10},
+ {id:'sello',n:'Sello correcto',d:'Revisa 6 sellos bien',l:'S',c:'#ffd166',ok:()=>cn('sello')>=6},
+ {id:'bat',n:'Siempre cargada',d:'Carga la grúa 5 veces',l:'B',c:'#7ac943',ok:()=>cn('bateria')>=5},
+ {id:'amigos',n:'Amigo de todos',d:'3 corazones con 5 compañeros',l:'A',c:'#ff4d8d',ok:()=>REL_IDS.filter(i=>corazones(i)>=3).length>=5},
+ {id:'meta',n:'Meta cumplida',d:'3 turnos con 3 estrellas',l:'M',c:'#ff9f5a',ok:()=>cn('turno3')>=3},
+ {id:'vet',n:'Veterano',d:'Trabaja 10 días',l:'10',c:'#c9d1dc',ok:()=>CAR.dias>=10}];
+const nMed=()=>MEDALLAS.filter(m=>CAR.med[m.id]).length;
+function reqOk(r){const [k,a,b]=r;
+  if(k==='nivel')return P.lvl>=a;if(k==='dias')return CAR.dias>=a;if(k==='lic')return !!CAR.lic;if(k==='pal')return cn('almacena')>=a;
+  if(k==='med')return nMed()>=a;if(k==='rep')return nivelRep(a)>=b;if(k==='estrellas')return Object.keys(JEFES).filter(j=>nivelRep(j)>=3).length>=a;return false}
+function reqTxt(r){const [k,a,b]=r;
+  if(k==='nivel')return 'Nivel '+a+' (tienes '+P.lvl+')';if(k==='dias')return a+' días trabajados (llevas '+CAR.dias+')';if(k==='lic')return 'Licencia de grúa';
+  if(k==='pal')return a+' pallets guardados (llevas '+Math.min(a,cn('almacena'))+')';if(k==='med')return a+' medallas (tienes '+nMed()+')';
+  if(k==='rep')return NIV_REP[b]+' con el '+JEFES[a].toLowerCase();if(k==='estrellas')return 'Estrella con '+a+' jefes';return ''}
+function puedeAscender(){const c=CARGOS[CAR.cargo+1];return !!c&&c.req.every(reqOk)}
+function ascender(){if(!puedeAscender())return;CAR.cargo++;const c=CARGOS[CAR.cargo];SFX.nivel();
+  AVISO={s:'¡Ascenso! Ahora eres '+c.n,sub:'Tu sueldo sube a '+c.sueldo+' monedas por día',t:4.5,c:'#d08bff'};
+  for(let i=0;i<40;i++)fx.push({x:P.x,y:P.y-20,vx:(Math.random()-.5)*300,vy:-Math.random()*260,t:1.1,c:['#d08bff','#f5b72e','#3fb950','#5fb3ff'][i%4]});guardar()}
+const _diario12=diario;
+diario=function(t,k){CAR.cnt[t]=(CAR.cnt[t]||0)+(k||1);if(t==='almacena')CAR.hoy.pal=(CAR.hoy.pal||0)+(k||1);return _diario12(t,k)};
+const _nuevoDia12=nuevoDia;
+nuevoDia=function(){if(DIARIO.ms&&DIARIO.dia!==RELOJ.dia)CAR.misAyer=DIARIO.ms.filter(m=>m.ok).length;return _nuevoDia12.apply(this,arguments)};
+const LIQ={pend:null};
+function pagarSueldo(){const c=CARGOS[CAR.cargo]||CARGOS[0],pal=CAR.hoy.pal||0,mis=CAR.misAyer||0;
+  const r={dia:RELOJ.dia-1,cargo:c.n,base:c.sueldo,pal,bpal:Math.min(30,pal*2),mis,bmis:mis*4};r.total=r.base+r.bpal+r.bmis;P.coins+=r.total;
+  CAR.hoy={pal:0};CAR.misAyer=0;LIQ.pend=r}
+const MEDQ=[];let MEDT=null,medChk=0;
+
+// --- batería de la grúa
+const BAT={v:100,carga:false,bahia:null,aviso:false};
+const batFactor=()=>BAT.v<=0?.35:BAT.v<10?.7:1;
+const enSalaBat=()=>P.x>SALA_BAT.x0*T&&P.x<(SALA_BAT.x1+1)*T&&P.y>SALA_BAT.y0*T&&P.y<(SALA_BAT.y1+1)*T;
+function opcionBat(){if(!enSalaBat()||P.carga)return null;
+  const b=SALA_BAT.bahias.find(b=>Math.hypot(b.x*T-P.x,b.y*T-P.y)<52);if(!b)return {t:'',info:'Acerca la grúa a un cargador para conectarla',f:()=>{}};
+  return {t:'conectar la grúa al cargador',f:()=>{const gx=b.x*T,gy=b.y*T;let ok=false;
+    for(const [ox,oy] of [[52,0],[52,-28],[52,28],[78,0]]){const x=gx+ox,y=gy+oy;if(libre(x,y,P.r)){P.grua=false;GRUA_LIBRE.x=gx;GRUA_LIBRE.y=gy;GRUA_LIBRE.dir={x:1,y:0};P.x=x;P.y=y;ok=true;break}}
+    if(!ok){txt.push({x:P.x,y:P.y-40,s:'No hay espacio para bajarte aquí',c:'#e5484d',t:1.2});return}
+    if(BAT.v<70)diario('bateria');BAT.carga=true;BAT.bahia=b;BAT.aviso=false;SFX.bip();txt.push({x:gx,y:gy-40,s:'Grúa cargando',c:'#7ac943',t:1.4})}}}
+const V12={x:0,y:0,v:0,cd:0};
+function choqueGrua(){if(!P.grua||!P.carga||typeof P.carga!=='object'||!P.carga.fr||V12.v<110||V12.cd>0)return;
+  V12.cd=1.6;P.carga.dano=(P.carga.dano||0)+1;CAR.cnt.rotos=(CAR.cnt.rotos||0)+1;
+  tono(2400,.08,'square',.05);tono(1700,.12,'square',.04,900,.05);SFX.caja();
+  for(let i=0;i<14;i++)fx.push({x:P.x+P.face.x*40,y:P.y+P.face.y*40-6,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,t:.6,c:i%2?'#cfefff':'#ffffff'});
+  txt.push({x:P.x,y:P.y-46,s:'¡Crac! Se quebró algo del pallet frágil',c:'#e5484d',t:1.6})}
+// --- zona de frágiles
+const FRAG={n:0};
+const enZFrag=()=>P.x>ZFRAG.x0*T&&P.x<(ZFRAG.x1+1)*T&&P.y>ZFRAG.y0*T&&P.y<(ZFRAG.y1+1)*T;
+const cercaRackFrag=()=>enZFrag()&&P.y>31.6*T&&P.y<40*T&&((P.x>-20.3*T&&P.x<-17.6*T)||(P.x>-15.4*T&&P.x<-13.6*T));
+function opcionFragil(){if(!P.grua||!P.carga||typeof P.carga!=='object')return null;
+  if(P.carga.fr&&cercaRackFrag())return {t:'guardar el pallet frágil',f:()=>{const d=P.carga.dano||0,tp=P.carga.tp;P.carga=null;FRAG.n++;CICLO.almacenados++;regPallet();diario('almacena');if(!d)diario('fragil');SFX.alarma();
+    premio(d?4:9+(tp?3:0),d?4:7,d?'Guardado, pero con piezas rotas':'Frágil guardado sin daños ✓','#9fe0ff');guardar()}};
+  if(P.carga.fr&&rackAlLado())return {t:'',info:'Este pallet es frágil: guárdalo en la zona de frágiles, detrás del despacho',f:()=>{txt.push({x:P.x,y:P.y-40,s:'Va a la zona de frágiles',c:'#9fe0ff',t:1.2})}};
+  if(P.carga.tp&&rackAlLado())return {t:'guardar el pallet de temporada',f:()=>{P.carga=null;CICLO.almacenados++;regPallet();diario('almacena');SFX.alarma();premio(8,5,'Temporada guardada ✓','#d08bff')}};
+  return null}
+
+// --- devoluciones
+const DEV={pend:2,turno:null,caso:null};
+const DEV_EST=[{k:'cerrada',d:'Caja cerrada con su cinta original. El producto nunca se usó.',ok:0},
+ {k:'abierta',d:'La caja viene abierta, pero el producto está impecable y completo.',ok:0},
+ {k:'rota',d:'El producto viene roto o manchado: se dañó en el traslado.',ok:1},
+ {k:'falla',d:'Tiene una falla de fábrica: costura abierta o no enciende.',ok:2}];
+const DEV_MOT=[['No le gustó el color','Compró dos por error','El tamaño no era el que buscaba','Cambió de opinión'],['No le gustó cómo se veía en su casa','Se equivocó de modelo','Le regalaron uno igual'],['Llegó dañado a la tienda','El repartidor lo dejó caer'],['No funcionaba al sacarlo de la caja','Venía con una costura abierta']];
+const DEV_TIENDA=['Casa Linda Maipú','Hogar Sur Temuco','Deco Norte Antofagasta','Mundo Hogar Viña','Tienda Nido Concepción','Hogar y Más Rancagua'];
+const DEV_OPS=['Volver a stock','Merma','Devolver al proveedor'];
+const cercaMeson=()=>!P.grua&&!P.transp&&Math.hypot(P.x-(MESON.x0+1.5)*T,P.y-(MESON.y+.5)*T)<1.9*T;
+function casoDev(){const e=rnd(4),q=rnd(PRODUCTOS.length),M=DEV_MOT[e];return {e,q,tienda:DEV_TIENDA[rnd(DEV_TIENDA.length)],mot:M[rnd(M.length)]}}
+function abrirDevol(){MJ={tipo:'devol',t:0,c:casoDev(),res:null};SFX.bip()}
+// --- sellos de contenedores
+const SELLOS={dia:-1,c:[]};
+function sellosDia(){SELLOS.dia=RELOJ.dia;SELLOS.c=CONT12.map((c,i)=>{const num=String(100000+rnd(900000));let g=num;const malo=Math.random()<.35;
+  if(malo){const a=num.split(''),k=1+rnd(4);if(a[k]!==a[k+1]){const t=a[k];a[k]=a[k+1];a[k+1]=t}else a[k]=String((+a[k]+3)%10);g=a.join('')}
+  return {cont:'CONT-'+(5200+RELOJ.dia*7+i*3),col:COLS_CONT[(RELOJ.dia+i*3)%COLS_CONT.length],sello:'CL '+num,guia:'CL '+g,malo:g!==num,hecho:false,ret:false,origen:['Puerto de San Antonio','Puerto de Valparaíso','Puerto de Talcahuano'][(RELOJ.dia+i)%3]}})}
+function contCerca(){if(P.grua||P.transp||P.carga)return -1;const tx=P.x/T,ty=P.y/T;return CONT12.findIndex(c=>tx>c.x0-.8&&tx<c.x1+1.8&&ty>c.y0-.8&&ty<c.y1+1.9)}
+function abrirSello(i){MJ={tipo:'sello',t:0,i,res:null};SFX.bip()}
+// --- pallet caído en un pasillo de racks
+const PC={est:'nada',x:0,y:0,cajas:[],dia:0,h:13,k:null,t:0,pas:''};
+function empezarCaida(){const libres=PASILLOS_X.map((x,i)=>({x,i})).filter(o=>!LOCK[keyRack(o.x*T)]&&Math.abs(o.x*T-P.x)>2*T);if(!libres.length)return false;
+  const o=libres[rnd(libres.length)],y=Math.random()<.5?27+Math.random()*3:36+Math.random()*3;
+  PC.est='recoger';PC.x=o.x*T;PC.y=y*T;PC.pas='ABCDEFGHI'[o.i];PC.k=keyRack(PC.x);LOCK[PC.k]='caido';PC.t=0;
+  PC.cajas=[];for(let i=0;i<7;i++)PC.cajas.push({x:PC.x+(Math.random()-.5)*34,y:PC.y+(i-3)*13+(Math.random()-.5)*10,rot:Math.random()*.8-.4,rota:Math.random()<.25,ok:false});
+  retumbo();SFX.caja();AVISO={s:'¡Se cayó un pallet en el pasillo '+PC.pas+'!',sub:'Recoge las cajas y avisa a la prevencionista',t:4,c:'#ff8c1a'};return true}
+function finCaida(){if(PC.k&&LOCK[PC.k]==='caido')delete LOCK[PC.k];PC.est='nada';PC.cajas=[];PC.dia=RELOJ.dia}
+function reportarCaida(){const rotas=PC.cajas.filter(c=>c.rota).length;finCaida();diario('caido');premio(15,10,'Pasillo '+PC.pas+' reabierto ✓','#3fb950');
+  if(rotas)txt.push({x:P.x,y:P.y-62,s:rotas+' caja'+(rotas>1?'s':'')+' a merma',c:'#ff8c1a',t:2});guardar()}
+// --- micro de acercamiento y paradero
+const MICRO={est:'nada',x:0,t:0,ult:-1,bajan:0};const PAX=[];
+const HORAS_MICRO=[6.75,14.75,22.75];
+function rutaEntrar(){return [[ACC.torn+.5,-11.5],[ACC.torn+.5,-2.5],[ENT0[0]+1,-2.5],[ENT0[0]+1,4.4]]}
+function personaAzar(){const piel=['#c68e62','#e8b892','#a8754f','#f0c9a8','#5a3825'][rnd(5)],ropa=['#2b5f8f','#2c2c36','#7a5230','#3a8a4a','#9b4fc9','#e5484d'][rnd(6)];return {ropa,casco:null,piel,chaleco:Math.random()<.4?'#ff8c1a':null}}
+function nuevoPax(){const k=PAX.length;const pts=rutaEntrar().slice().reverse().concat([[PARAD.x0+.6+k*.7,-11.55]]).map(q=>[q[0]*T,q[1]*T]);const p0=pts.shift();
+  PAX.push({x:p0[0],y:p0[1],pts,c:personaAzar(),face:{x:0,y:-1},sw:0,est:'va'})}
+function updMicro(dt){const h=horaDia();
+  for(const hm of HORAS_MICRO){const dh=((hm-.55)-h+24)%24;if(dh<.02&&PAX.length<3&&MICRO.ult!==hm+'p'+RELOJ.dia){MICRO.ult=hm+'p'+RELOJ.dia;nuevoPax();nuevoPax();nuevoPax()}
+    if(MICRO.est==='nada'&&((hm-h+24)%24)<.04&&MICRO.ultB!==hm+'b'+RELOJ.dia){MICRO.ultB=hm+'b'+RELOJ.dia;MICRO.est='llega';MICRO.x=(XL-5)*T;MICRO.t=0;MICRO.bajan=0}}
+  for(const p of PAX){if(p.est==='va'){const ox=p.x,oy=p.y;if(moverA(p,52,dt)){p.est='espera';p.face={x:0,y:1}}else{const dx=p.x-ox,dy=p.y-oy;if(dx||dy)p.face=Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)};p.sw+=dt*8}}
+    else if(p.est==='sube'){if(moverA(p,60,dt))p.fin=true;else p.sw+=dt*8}}
+  for(let i=PAX.length-1;i>=0;i--)if(PAX[i].fin)PAX.splice(i,1);
+  const stop=(PARAD.x0+2)*T;
+  if(MICRO.est==='llega'){MICRO.x+=150*dt;if(MICRO.x>=stop){MICRO.x=stop;MICRO.est='parado';MICRO.t=0;tono(300,.18,'square',.03);tono(260,.2,'square',.03,null,.2)}}
+  else if(MICRO.est==='parado'){MICRO.t+=dt;
+    if(MICRO.t>1.2&&MICRO.bajan<4&&MICRO.t>1.2+MICRO.bajan*.9){MICRO.bajan++;const c=personaAzar();const pts=[[stop/T+.2,-11.5]].concat(rutaEntrar()).map(q=>[q[0]*T,q[1]*T]);PEAT.push({x:stop+6,y:-12.05*T,pts,c,face:{x:0,y:1},sw:0})}
+    if(MICRO.t>2)for(const p of PAX)if(p.est==='espera'){p.est='sube';p.pts=[[stop+8,-12.1*T]]}
+    if(MICRO.t>7&&!PAX.some(p=>p.est==='sube')){MICRO.est='sale';tono(300,.15,'square',.03)}}
+  else if(MICRO.est==='sale'){MICRO.x+=170*dt;if(MICRO.x>(W+6)*T)MICRO.est='nada'}}
+
+// --- update general de la rama
+function updRama12(dt){
+  KPI.meta=Math.max(3,Math.round(3*(OPC.dia||32)/16));
+  // velocidad del jugador (para los choques con carga frágil)
+  V12.v=Math.hypot(P.x-V12.x,P.y-V12.y)/Math.max(dt,1e-3);V12.x=P.x;V12.y=P.y;V12.cd=Math.max(0,V12.cd-dt);
+  // batería
+  if(P.grua){const mueve=V12.v>20&&V12.v<600;BAT.v=Math.max(0,BAT.v-dt*(mueve?.5:.04));
+    if(BAT.v<=25&&!BAT.aviso){BAT.aviso=true;if(!AVISO)AVISO={s:'Batería de la grúa al '+Math.round(BAT.v)+'%',sub:'Llévala a la sala de carga, al lado del despacho',t:4,c:'#f5b72e'};SFX.alarma()}}
+  else if(BAT.carga){if(Math.hypot(GRUA_LIBRE.x-BAT.bahia.x*T,GRUA_LIBRE.y-BAT.bahia.y*T)>4)BAT.carga=false;else{const a=BAT.v;BAT.v=Math.min(100,BAT.v+dt*4);if(a<100&&BAT.v>=100){txt.push({x:GRUA_LIBRE.x,y:GRUA_LIBRE.y-44,s:'Grúa cargada al 100%',c:'#7ac943',t:2});SFX.moneda()}}}
+  if(BAT.v>30)BAT.aviso=false;
+  // frágiles: los grueros esperan un rato para que tú los lleves
+  for(const s of SLOTS){if(s.est==='escaneado'&&esFragil(s.item))s.frT=(s.frT||0)+dt;else s.frT=0}
+  // sueldo al empezar cada día
+  if(!CAR.diaPago)CAR.diaPago=RELOJ.dia;
+  if(CAR.diaPago<RELOJ.dia){CAR.dias+=RELOJ.dia-CAR.diaPago;CAR.diaPago=RELOJ.dia;pagarSueldo();guardar()}
+  if(LIQ.pend&&!MJ&&!dialog&&!tiendaAbierta&&!RES.pend&&SIM.est==='nada'&&jugando){const r=LIQ.pend;LIQ.pend=null;
+    if(OPC.resumen){MJ={tipo:'liquid',r,t:0};SFX.moneda()}else AVISO={s:'Día de pago: +'+r.total+' monedas',sub:'Sueldo de '+r.cargo.toLowerCase()+' y bonos',t:3.5,c:'#3fb950'}}
+  // medallas
+  medChk-=dt;if(medChk<=0){medChk=1.2;for(const m of MEDALLAS)if(!CAR.med[m.id]&&m.ok()){CAR.med[m.id]=RELOJ.dia;MEDQ.push(m)}}
+  if(!MEDT&&MEDQ.length){MEDT={m:MEDQ.shift(),t:3.6};SFX.nivel()}
+  if(MEDT){MEDT.t-=dt;if(MEDT.t<=0)MEDT=null}
+  // aviso de ascenso
+  if(puedeAscender()&&CAR.ascAviso!==CAR.cargo&&!AVISO){CAR.ascAviso=CAR.cargo;AVISO={s:'¡Puedes pedir un ascenso!',sub:'Habla con el jefe de recepción',t:4,c:'#d08bff'};SFX.urgente()}
+  // devoluciones: llegan con cada turno
+  const tn=turnoDe(RELOJ.min)+RELOJ.dia;if(DEV.turno!==tn){if(DEV.turno!==null)DEV.pend=Math.min(6,DEV.pend+2+rnd(2));DEV.turno=tn}
+  // sellos del día
+  if(SELLOS.dia!==RELOJ.dia)sellosDia();
+  // pallet caído: a lo más uno al día, a una hora al azar
+  const h=horaDia();if(PC.dia!==RELOJ.dia&&PC.est==='nada'){if(PC.hd!==RELOJ.dia){PC.hd=RELOJ.dia;PC.h=9+Math.random()*10;PC.sale=Math.random()<.75}
+    if(PC.sale&&h>=PC.h&&h<PC.h+1.5&&SIM.est==='nada'&&TEMB.est==='nada'&&!AVISO&&!MJ){if(empezarCaida())PC.dia=RELOJ.dia}}
+  if(PC.est==='recoger'||PC.est==='reportar'){PC.t+=dt;
+    if(PC.est==='recoger'&&!P.grua&&!P.transp)for(const c of PC.cajas)if(!c.ok&&Math.hypot(c.x-P.x,c.y-P.y)<22){c.ok=true;SFX.caja();txt.push({x:c.x,y:c.y-20,s:c.rota?'Caja dañada':'+1 caja',c:c.rota?'#ff8c1a':'#e9eef5',t:.9})}
+    if(PC.est==='recoger'&&PC.cajas.every(c=>c.ok)){PC.est='reportar';AVISO={s:'Cajas recogidas',sub:'Avisa a la prevencionista para reabrir el pasillo '+PC.pas,t:3.5,c:'#3fb950'}}
+    if(PC.t>420){finCaida()}}// si nadie lo atiende, el equipo lo limpia
+  updMicro(dt)}
+function obj12(){if(P.grua&&BAT.v<=25)return {x:-18*T,y:24.5*T,n:'Sala de carga'};
+  if(P.grua&&P.carga&&typeof P.carga==='object'&&P.carga.fr)return {x:-18.5*T,y:36*T,n:'Zona de frágiles'};
+  if(PC.est==='recoger'){const L=PC.cajas.filter(c=>!c.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(L.length)return {x:L[0].x,y:L[0].y,n:'Cajas caídas'}}
+  if(PC.est==='reportar'){const n=nId('prevencionista');if(n)return {x:n.x,y:n.y,n:'Prevencionista'}}
+  return null}
+function opcion12(){if(P.grua||P.transp)return null;
+  if(cercaMeson()&&!P.carga)return DEV.pend>0?{t:'clasificar devoluciones ('+DEV.pend+')',f:abrirDevol}:{t:'',info:'No hay devoluciones por ahora: llegan con cada turno',f:()=>{}};
+  const i=contCerca();if(i>=0){const s=SELLOS.c[i];if(s&&!s.hecho)return {t:'revisar el sello del contenedor',f:()=>abrirSello(i)};if(s)return {t:'',info:s.ret?'Contenedor retenido: el sello no coincidía':'Sello revisado hoy',f:()=>{}}}
+  return null}
+// diálogos: licencia, ascenso y aviso del pallet caído
+const _relLineas12=relLineas;
+relLineas=function(n,r){
+  if(n&&n.id==='prevencionista'){
+    if(PC.est==='reportar')return {l:['¿Se cayó un pallet? ¿Y ya juntaste todas las cajas?','Bien hecho. Anoto el incidente, mando las cajas dañadas a merma y reabro el pasillo '+PC.pas+'.'],fin:reportarCaida};
+    if(PC.est==='recoger')return {l:['Primero junta todas las cajas del pasillo '+PC.pas+'. Después me avisas y lo reabrimos.']};
+    if(!CAR.lic)return {l:['¿Quieres manejar grúa? Primero necesitas la licencia interna.','Te tomo el examen ahora mismo: son 3 preguntas de seguridad. Si las contestas todas bien, la licencia es tuya.'],fin:abrirCurso}}
+  if(n&&n.id==='jefeRecepcion'&&puedeAscender()){const c=CARGOS[CAR.cargo+1];return {l:['A ver, a ver… revisé tus números y me tienes contento.','Desde hoy eres '+c.n.toLowerCase()+'. Tu sueldo sube a '+c.sueldo+' monedas por día.','No me hagas arrepentirme, ¿ya? Ja, ja.'],fin:ascender}}
+  return _relLineas12(n,r)};
+// --- curso de grúa
+const CURSO_P=[
+ ['¿Cómo se circula con la grúa sin carga?',['Con las horquillas abajo, a 15 cm del piso','Con las horquillas arriba para ver mejor','Da lo mismo si vas lento'],'Las horquillas abajo evitan golpear a alguien o algo.'],
+ ['¿Qué haces al llegar a un cruce de pasillos?',['Bajo la velocidad y toco la bocina','Acelero para pasar rápido','Sigo derecho, la grúa tiene preferencia'],'En los cruces siempre se baja la velocidad y se avisa.'],
+ ['¿Puedes llevar a un compañero arriba de la grúa?',['No, nunca','Sí, si va bien agarrado','Solo en el turno de noche'],'La grúa es para una sola persona: el operador.'],
+ ['La carga no te deja ver hacia adelante. ¿Qué haces?',['Manejo en reversa mirando hacia atrás','Me asomo por el costado','Sigo derecho tocando la bocina'],'Si no ves, avanzas en reversa mirando por dónde vas.'],
+ ['¿Qué revisas antes de empezar el turno?',['El check list: frenos, bocina, luces y batería','Nada, eso lo ve el técnico','Solo que tenga combustible'],'El check list se hace siempre, al empezar cada turno.'],
+ ['La batería marca 15 %. ¿Qué haces?',['Termino la maniobra y la llevo a cargar','Sigo hasta que se apague','La dejo en el pasillo y me voy'],'Con batería baja se termina lo que haces y se va a la sala de carga.'],
+ ['¿Cómo se lleva un pallet frágil?',['Despacio, sin frenazos ni choques','Rápido, para que esté menos tiempo arriba','Con las horquillas inclinadas hacia adelante'],'Lo frágil se mueve suave y va a la zona de frágiles.']];
+function abrirCurso(){const qs=CURSO_P.slice().sort(()=>Math.random()-.5).slice(0,3).map(q=>{const o=q[1].map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);return {p:q[0],o,ex:q[2]}});
+  MJ={tipo:'curso',t:0,qs,i:0,ok:0,sel:-1,fin:false};SFX.bip()}
+function abrirCarrera(){MJ={tipo:'carrera',t:0};SFX.bip()}
+// --- teclas de los minijuegos nuevos
+function mjKey12(k){const M=MJ;if(!M)return false;
+  if(M.tipo==='libreta'&&k==='r'){abrirCarrera();return true}
+  if(M.tipo==='carrera'){if(['r','e','escape','enter',' ','l'].includes(k))cerrarMJ();return true}
+  if(M.tipo==='liquid'){if(['e','escape','enter',' '].includes(k))cerrarMJ();return true}
+  if(M.tipo==='curso'){
+    if(M.fin){if(['e','enter',' ','escape'].includes(k))cerrarMJ();return true}
+    if(M.sel>=0){if(['e','enter',' '].includes(k)){M.i++;M.sel=-1;if(M.i>=M.qs.length){M.fin=true;if(M.ok>=3){CAR.lic=true;SFX.nivel();premio(0,10,'Licencia de grúa ✓','#3fb950');guardar()}else SFX.daño()}}if(k==='escape')cerrarMJ();return true}
+    const i=['1','2','3'].indexOf(k);if(i>=0){M.sel=i;if(M.qs[M.i].o[i].ok){M.ok++;SFX.moneda()}else SFX.daño()}else if(k==='escape')cerrarMJ();return true}
+  if(M.tipo==='devol'){
+    if(M.res){if(['e','enter',' '].includes(k)){if(DEV.pend>0){M.c=casoDev();M.res=null}else cerrarMJ()}else if(k==='escape')cerrarMJ();return true}
+    const i=['1','2','3'].indexOf(k);if(i>=0){const ok=DEV_EST[M.c.e].ok===i;DEV.pend=Math.max(0,DEV.pend-1);diario('devol');M.res={i,ok};
+      if(ok){diario('devolOk');premio(5,4,'Devolución bien clasificada','#d08bff')}else SFX.daño();guardar()}else if(k==='escape')cerrarMJ();return true}
+  if(M.tipo==='sello'){const s=SELLOS.c[M.i];
+    if(M.res){if(['e','enter',' ','escape'].includes(k))cerrarMJ();return true}
+    const i=['1','2'].indexOf(k);if(i>=0&&s){const dice=i===1,ok=dice===s.malo;s.hecho=true;M.res={ok,dice};
+      if(dice){s.ret=true;AVISO={s:'Contenedor '+s.cont+' retenido',sub:ok?'El guardia confirma que el sello no coincide':'El guardia revisa: el sello sí coincidía',t:3.5,c:ok?'#3fb950':'#f5b72e'}}
+      if(ok){diario('sello');premio(6,5,'Sello revisado ✓','#ffd166')}else SFX.daño();guardar()}else if(k==='escape')cerrarMJ();return true}
+  return false}
+// --- dibujo de los minijuegos nuevos (coordenadas 660x440)
+function medalla(x,y,r,m,on){ctx.fillStyle=on?'#c0392b':'#2a3140';ctx.beginPath();ctx.moveTo(x-r*.5,y-r*1.55);ctx.lineTo(x-r*.15,y-r*.6);ctx.lineTo(x-r*.75,y-r*.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle=on?'#2f6fd0':'#2a3140';ctx.beginPath();ctx.moveTo(x+r*.5,y-r*1.55);ctx.lineTo(x+r*.15,y-r*.6);ctx.lineTo(x+r*.75,y-r*.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle=on?'#8a6a1c':'#20262f';ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();ctx.fillStyle=on?m.c:'#2f3744';ctx.beginPath();ctx.arc(x,y,r*.82,0,6.29);ctx.fill();
+  if(on){ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.25,0,6.29);ctx.fill()}
+  ctx.fillStyle=on?'#16161e':'#4a5361';ctx.font='bold '+Math.round(r*(m.l.length>1?.7:.9))+'px system-ui';ctx.textAlign='center';ctx.fillText(m.l,x,y+r*.32)}
+function drawCarreraMJ(M){const c=CARGOS[CAR.cargo]||CARGOS[0];ctx.textAlign='left';
+  ctx.fillStyle='#d08bff';ctx.font='bold 20px system-ui';ctx.fillText('Carrera · '+c.n,24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Sueldo: '+c.sueldo+' monedas por día · Días trabajados: '+CAR.dias+' · Licencia de grúa: '+(CAR.lic?'sí':'no'),24,58);
+  ctx.fillStyle='#1a202b';rr(20,72,300,312,10);ctx.fill();ctx.fillStyle='#e9eef5';ctx.font='bold 14px system-ui';ctx.fillText('Cargos',34,94);
+  CARGOS.forEach((g,i)=>{const y=104+i*26,act=i===CAR.cargo,hecho=i<CAR.cargo;ctx.fillStyle=act?'#2b2340':'transparent';if(act){rr(28,y,284,23,6);ctx.fill()}
+    ctx.fillStyle=g.casco;ctx.beginPath();ctx.arc(42,y+12,6,Math.PI,0);ctx.fill();ctx.fillRect(35,y+11,14,3);
+    ctx.font=(act?'bold ':'')+'13px system-ui';ctx.fillStyle=act?'#d08bff':hecho?'#c9d1dc':'#6b7686';ctx.textAlign='left';ctx.fillText(g.n,56,y+16);ctx.textAlign='right';ctx.fillText(g.sueldo+' / día',304,y+16);ctx.textAlign='left'});
+  const sig=CARGOS[CAR.cargo+1];ctx.fillStyle='#ffd166';ctx.font='bold 13px system-ui';
+  if(sig){ctx.fillText('Para ser '+sig.n.toLowerCase()+':',34,276);sig.req.forEach((r,i)=>{const ok=reqOk(r),yy=296+i*18;ctx.strokeStyle=ok?'#3fb950':'#58616e';ctx.lineWidth=2;ctx.beginPath();if(ok){ctx.moveTo(40,yy-5);ctx.lineTo(44,yy-1);ctx.lineTo(51,yy-9)}else{ctx.arc(45,yy-5,3,0,6.29)}ctx.stroke();ctx.fillStyle=ok?'#3fb950':'#8d99ab';ctx.font='12px system-ui';ctx.fillText(reqTxt(r),58,yy)});
+    if(puedeAscender()){ctx.fillStyle='#d08bff';ctx.font='bold 12px system-ui';ctx.fillText('¡Listo! Habla con el jefe de recepción',40,296+sig.req.length*18+4)}}
+  else{ctx.fillText('Llegaste a lo más alto de la bodega.',34,276)}
+  ctx.fillStyle='#1a202b';rr(336,72,304,312,10);ctx.fill();ctx.fillStyle='#e9eef5';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText('Medallas · '+nMed()+' de '+MEDALLAS.length,350,94);
+  MEDALLAS.forEach((m,i)=>{const cx=376+(i%4)*74,cy=130+Math.floor(i/4)*92,on=!!CAR.med[m.id];medalla(cx,cy,17,m,on);
+    ctx.fillStyle=on?'#e9eef5':'#6b7686';ctx.font='bold 10px system-ui';ctx.textAlign='center';const yy=textoEn(m.n,cx,cy+31,68,11);ctx.font='9px system-ui';ctx.fillStyle=on?'#a9b3c2':'#58616e';textoEn(m.d,cx,yy,68,10)});
+  ctx.textAlign='left';boton(500,394,140,36,'Cerrar (R)','#2a3140','escape')}
+function drawLiquidMJ(M){const r=M.r;ctx.textAlign='left';ctx.fillStyle='#3fb950';ctx.font='bold 20px system-ui';ctx.fillText('Día de pago',24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Liquidación del día '+r.dia+' · el juego queda en pausa',24,58);
+  ctx.fillStyle='#f4f1e8';rr(150,78,360,290,6);ctx.fill();ctx.fillStyle='#16161e';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('LIQUIDACIÓN DE SUELDO',330,108);
+  ctx.font='12px system-ui';ctx.fillStyle='#4a525e';ctx.fillText('Bodega Central · '+r.cargo,330,126);ctx.fillStyle='#c9c2b0';ctx.fillRect(170,138,320,1);
+  const fil=[['Sueldo base ('+r.cargo.toLowerCase()+')',r.base],['Bono producción ('+r.pal+' pallets tuyos)',r.bpal],['Bono misiones ('+r.mis+' de 3)',r.bmis]];
+  fil.forEach((f,i)=>{const y=166+i*34;ctx.textAlign='left';ctx.fillStyle='#16161e';ctx.font='14px system-ui';ctx.fillText(f[0],174,y);ctx.textAlign='right';ctx.font='bold 14px system-ui';ctx.fillText('+'+f[1],486,y)});
+  ctx.fillStyle='#16161e';ctx.fillRect(170,272,320,2);ctx.textAlign='left';ctx.font='bold 16px system-ui';ctx.fillText('Total a pagar',174,302);ctx.textAlign='right';ctx.fillStyle='#1f7a35';ctx.font='bold 22px system-ui';ctx.fillText('+'+r.total+' monedas',486,304);
+  ctx.textAlign='center';ctx.fillStyle='#4a525e';ctx.font='12px system-ui';ctx.fillText('Ya está sumado a tus monedas. ¡Gracias por tu trabajo!',330,344);
+  boton(250,388,160,38,'Listo (E)','#3fb950','e')}
+function drawCursoMJ(M){ctx.textAlign='left';ctx.fillStyle='#f5b72e';ctx.font='bold 20px system-ui';ctx.fillText('Curso de grúa horquilla',24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText(M.fin?'Resultado del examen':'Pregunta '+(M.i+1)+' de 3 · contesta con 1, 2 o 3',24,58);
+  ctx.save();ctx.translate(100,190);ctx.scale(1.6,1.6);drawGruaGen(0,0,{x:1,y:0},{n:6},'#7ac943',choferJugador(),false);ctx.restore();
+  if(M.fin){const ok=M.ok>=3;ctx.textAlign='left';
+    if(ok){ctx.fillStyle='#f4f1e8';rr(230,90,380,200,12);ctx.fill();ctx.fillStyle='#2f6fd0';rr(230,90,380,40,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';ctx.fillText('LICENCIA INTERNA · GRÚA HORQUILLA',248,116);
+      ctx.fillStyle='#cfd8e3';rr(250,146,80,96,6);ctx.fill();ctx.save();ctx.beginPath();ctx.rect(250,146,80,96);ctx.clip();ctx.translate(290,214);ctx.scale(2.4,2.4);persona(0,0,ropaJugador(),{x:0,y:1},0,1);ctx.restore();
+      ctx.fillStyle='#16161e';ctx.font='bold 14px system-ui';ctx.fillText('Operador: tú',346,166);ctx.font='13px system-ui';ctx.fillText('N° '+(4800+RELOJ.dia*13+P.lvl),346,188);ctx.fillText('Válida en toda la bodega',346,210);ctx.fillText('Firma: Prevencionista',346,232);
+      ctx.fillStyle='#3fb950';ctx.font='bold 15px system-ui';ctx.fillText('¡Aprobaste! Ya puedes subirte a la grúa.',230,320)}
+    else{ctx.fillStyle='#e9eef5';ctx.font='bold 17px system-ui';ctx.fillText('Tuviste '+M.ok+' de 3 buenas.',230,150);ctx.fillStyle='#c9d1dc';ctx.font='14px system-ui';textoEn('Para la licencia necesitas las 3. Repasa con calma y vuelve a hablar con la prevencionista cuando quieras.',230,180,400,20)}
+    boton(500,394,140,36,'Cerrar (E)','#2a3140','e');return}
+  const q=M.qs[M.i];ctx.fillStyle='#e9eef5';ctx.font='bold 17px system-ui';ctx.textAlign='left';textoEn(q.p,230,110,400,22);
+  q.o.forEach((o,i)=>{const y=170+i*56;let col='#2a3140';if(M.sel>=0){if(o.ok)col='#2f7d3b';else if(i===M.sel)col='#a33a3a'}boton(230,y,410,46,(i+1)+'. '+o.t,col,String(i+1))});
+  if(M.sel>=0){ctx.fillStyle=q.o[M.sel].ok?'#3fb950':'#ff7b72';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText(q.o[M.sel].ok?'¡Correcto!':'No es así.',230,358);ctx.fillStyle='#c9d1dc';ctx.font='13px system-ui';ctx.fillText(q.ex,230,378);
+    boton(500,394,140,36,'Siguiente (E)','#f5b72e','e')}}
+function cajaDev(x,y,w,h,e,col){cajaK(x,y,w,h,col,false);
+  if(e===0){ctx.fillStyle='#d8c27a';ctx.fillRect(x,y+h*.12,w,8)}
+  else{ctx.fillStyle='#9c7442';ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-18,-26);ctx.lineTo(w*.45,-30);ctx.lineTo(w*.5,0);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(w,0);ctx.lineTo(w+18,-26);ctx.lineTo(w*.55,-30);ctx.lineTo(w*.5,0);ctx.closePath();ctx.fill();ctx.restore()}
+  if(e===2){ctx.strokeStyle='#e5484d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+w*.2,y+h*.2);ctx.lineTo(x+w*.4,y+h*.45);ctx.lineTo(x+w*.3,y+h*.6);ctx.lineTo(x+w*.55,y+h*.85);ctx.stroke();ctx.fillStyle='rgba(120,70,40,.45)';ctx.beginPath();ctx.ellipse(x+w*.7,y+h*.6,22,12,0,0,6.29);ctx.fill()}
+  if(e===3){ctx.fillStyle='#ffd166';rr(x+w-70,y+10,62,26,4);ctx.fill();ctx.fillStyle='#16161e';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('FALLA',x+w-39,y+27);ctx.textAlign='left'}}
+function drawDevolMJ(M){const c=M.c,e=DEV_EST[c.e];ctx.textAlign='left';ctx.fillStyle='#d08bff';ctx.font='bold 20px system-ui';ctx.fillText('Devoluciones de tiendas',24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Quedan '+DEV.pend+' en el mesón · decide a dónde va cada producto',24,58);
+  ctx.fillStyle='#1a202b';rr(20,72,250,250,10);ctx.fill();cajaDev(50,150,190,140,c.e,prodC(c.q));
+  ctx.fillStyle='#1a202b';rr(286,72,354,250,10);ctx.fill();ctx.fillStyle='#e9eef5';ctx.font='bold 16px system-ui';ctx.fillText(prodN(c.q),302,100);
+  ctx.fillStyle='#8d99ab';ctx.font='12px system-ui';ctx.fillText('Devuelto por: '+c.tienda,302,120);
+  ctx.fillStyle='#ffd166';ctx.font='bold 12px system-ui';ctx.fillText('Lo que dice la tienda',302,150);ctx.fillStyle='#c9d1dc';ctx.font='13px system-ui';ctx.fillText('«'+c.mot+'»',302,170);
+  ctx.fillStyle='#9fe0ff';ctx.font='bold 12px system-ui';ctx.fillText('Lo que ves al abrirla',302,204);ctx.fillStyle='#e9eef5';ctx.font='13px system-ui';textoEn(e.d,302,224,322,18);
+  if(M.res){ctx.fillStyle=M.res.ok?'#3fb950':'#ff7b72';ctx.font='bold 14px system-ui';ctx.fillText(M.res.ok?'¡Bien! Va a '+DEV_OPS[e.ok].toLowerCase()+'.':'Mejor: '+DEV_OPS[e.ok].toLowerCase()+'.',302,290);
+    ctx.fillStyle='#8d99ab';ctx.font='12px system-ui';ctx.fillText(e.ok===0?'Si el producto está bueno, vuelve a la venta.':e.ok===1?'Lo dañado en el traslado se da de baja como merma.':'Las fallas de fábrica las paga el proveedor.',302,308)}
+  DEV_OPS.forEach((t,i)=>{let col=['#2f7d3b','#a33a3a','#2f5f9f'][i];if(M.res&&i!==M.res.i&&i!==e.ok)col='#2a3140';boton(20+i*212,340,200,40,(i+1)+'. '+t,col,String(i+1))});
+  if(M.res)boton(500,394,140,36,DEV.pend>0?'Siguiente (E)':'Listo (E)','#f5b72e','e');else boton(500,394,140,36,'Salir (Esc)','#2a3140','escape')}
+function drawSelloMJ(M){const s=SELLOS.c[M.i];ctx.textAlign='left';ctx.fillStyle='#ffd166';ctx.font='bold 20px system-ui';ctx.fillText('Revisar sello · '+s.cont,24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Compara el número del sello con el de la guía',24,58);
+  ctx.fillStyle='#f4f1e8';rr(24,80,280,200,8);ctx.fill();ctx.fillStyle='#16161e';ctx.font='bold 15px system-ui';ctx.fillText('GUÍA DE TRANSPORTE',42,108);ctx.font='13px system-ui';ctx.fillStyle='#4a525e';
+  ctx.fillText('Contenedor: '+s.cont,42,138);ctx.fillText('Origen: '+s.origen,42,160);ctx.fillText('Destino: Bodega Central',42,182);ctx.fillStyle='#16161e';ctx.font='bold 14px system-ui';ctx.fillText('Sello N°',42,220);ctx.font='bold 22px monospace';ctx.fillText(s.guia,42,250);
+  ctx.fillStyle=s.col;rr(330,80,306,200,8);ctx.fill();ctx.fillStyle='rgba(0,0,0,.22)';for(let k=0;k<9;k++)ctx.fillRect(342+k*33,90,4,180);
+  ctx.fillStyle='#8a8f98';ctx.fillRect(440,150,12,70);ctx.fillRect(500,150,12,70);ctx.fillStyle='#b9bec6';ctx.fillRect(436,180,80,10);
+  ctx.fillStyle='#f5c518';rr(452,160,150,64,8);ctx.fill();ctx.fillStyle='#d9a90f';ctx.fillRect(452,206,150,6);ctx.fillStyle='#16161e';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('SELLO DE SEGURIDAD',527,178);ctx.font='bold 19px monospace';ctx.fillText(s.sello,527,202);ctx.textAlign='left';
+  if(M.res){ctx.fillStyle=M.res.ok?'#3fb950':'#ff7b72';ctx.font='bold 15px system-ui';ctx.fillText(M.res.ok?(s.malo?'¡Bien visto! El sello no coincide: el contenedor queda retenido.':'¡Correcto! El sello coincide y el contenedor puede entrar.'):(s.malo?'Ojo: los números no eran iguales. Míralos dígito por dígito.':'En realidad coincidían. El guardia lo deja pasar.'),24,318);
+    boton(500,394,140,36,'Listo (E)','#f5b72e','e');return}
+  boton(24,330,290,44,'1. Coincide: puede entrar','#2f7d3b','1');boton(330,330,306,44,'2. No coincide: avisar al guardia','#a33a3a','2')}
+function drawMJ12(M){if(M.tipo==='carrera')drawCarreraMJ(M);else if(M.tipo==='liquid')drawLiquidMJ(M);else if(M.tipo==='curso')drawCursoMJ(M);else if(M.tipo==='devol')drawDevolMJ(M);else if(M.tipo==='sello')drawSelloMJ(M);else return false;return true}
+// --- dibujo en el mundo
+const _drawSlot12=drawSlot;
+drawSlot=function(s){_drawSlot12(s);if(s.est==='sin'||!s.item||s.n<=0)return;const px=s.x*T,py=s.y*T;
+  if(esFragil(s.item)){ctx.fillStyle='#e5484d';ctx.fillRect(px+2,py+T-12,23,9);ctx.fillStyle='#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('FRÁGIL',px+13.5,py+T-5.5)}
+  else if(s.item.temp){ctx.fillStyle='#9b59f0';ctx.fillRect(px+2,py+T-12,20,9);ctx.fillStyle='#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('TEMP',px+12,py+T-5.5)}};
+function rotulo(s,x,y,col,f){ctx.font='bold '+(f||11)+'px system-ui';ctx.textAlign='center';ctx.fillStyle=col||'rgba(255,255,255,.55)';ctx.fillText(s,x,y)}
+function drawSalaBat(){const R=SALA_BAT;ctx.fillStyle='rgba(122,201,67,.06)';ctx.fillRect(R.x0*T,R.y0*T,(R.x1-R.x0+1)*T,(R.y1-R.y0+1)*T);
+  for(const b of R.bahias){const cx=b.c[0]*T,cy=b.c[1]*T;ctx.strokeStyle='rgba(245,197,24,.7)';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect((b.x-1.25)*T,(b.y-1)*T,2.6*T,2*T);ctx.setLineDash([]);
+    ctx.fillStyle='#3a4250';rr(cx+4,cy+2,24,28,4);ctx.fill();ctx.fillStyle='#1b1f26';ctx.fillRect(cx+8,cy+6,16,10);const lleno=BAT.carga&&BAT.bahia===b;
+    ctx.fillStyle=lleno?(BAT.v>=100?'#3fb950':'#f5b72e'):'#2f7d3b';ctx.fillRect(cx+9,cy+7,lleno?14*BAT.v/100:14,8);ctx.fillStyle=lleno?'#7ac943':'#58616e';ctx.beginPath();ctx.arc(cx+16,cy+24,3,0,6.29);ctx.fill();
+    if(lleno){ctx.strokeStyle='#16161e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+28,cy+20);ctx.quadraticCurveTo(cx+44,cy+30,GRUA_LIBRE.x-22,GRUA_LIBRE.y+2);ctx.stroke()}}
+  ctx.fillStyle='#4a5361';for(let k=0;k<4;k++){const x=(-18.2+k*.7)*T,y=21.2*T;ctx.fillRect(x,y,18,22);ctx.fillStyle='#f5c518';ctx.fillRect(x+3,y+3,12,3);ctx.fillStyle='#4a5361'}
+  ctx.fillStyle='#e5484d';rr(-14.4*T,21.25*T,22,22,4);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillText('NO',-14.4*T+11,21.25*T+10);ctx.fillText('FUMAR',-14.4*T+11,21.25*T+18);
+  rotulo('CARGA DE BATERÍAS',-17.5*T,28.6*T,'rgba(182,242,138,.6)',12)}
+function drawZFrag(){const Z=ZFRAG;ctx.fillStyle='rgba(159,224,255,.05)';ctx.fillRect(Z.x0*T,Z.y0*T,(Z.x1-Z.x0+1)*T,(Z.y1-Z.y0+1)*T);
+  let k=0;Z.racks.forEach(r=>{const x=r.x0*T,y=r.y0*T,w=(r.x1-r.x0+1)*T,h=(r.y1-r.y0+1)*T;ctx.fillStyle='#2b2f36';ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='#e07a1f';ctx.fillRect(x+2,y,4,h);ctx.fillRect(x+w-6,y,4,h);ctx.fillStyle='#2f6fd0';for(let j=0;j<=4;j++)ctx.fillRect(x,y+j*(h/4)-2,w,4);
+    for(let j=0;j<8;j++){const by=y+6+j*30,kk=j*2+k;if(kk<Math.min(16,5+FRAG.n)){ctx.fillStyle='#9c7442';ctx.fillRect(x+9,by,w-18,22);ctx.fillStyle='rgba(200,230,255,.55)';ctx.fillRect(x+11,by+2,w-22,18);ctx.fillStyle='#e5484d';ctx.fillRect(x+12,by+13,14,6)}}k++;
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='rgba(230,240,255,.3)';ctx.lineWidth=1;ctx.beginPath();for(let d=-h;d<w+h;d+=9){ctx.moveTo(x+d,y);ctx.lineTo(x+d+h,y+h);ctx.moveTo(x+d+h,y);ctx.lineTo(x+d,y+h)}ctx.stroke();ctx.restore()});
+  ctx.fillStyle='#e5484d';rr(-21.6*T,40.35*T,7.4*T,1.15*T,6);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('ZONA DE FRÁGILES',-17.9*T,41.0*T+2);ctx.font='bold 8px system-ui';ctx.fillText('MANIPULAR CON CUIDADO · SIN FRENAZOS',-17.9*T,41.35*T+3)}
+function drawMeson(){const x=MESON.x0*T,y=MESON.y*T,w=(MESON.x1-MESON.x0+1)*T;ctx.fillStyle='#6b4a2b';ctx.fillRect(x,y+4,w,T-6);ctx.fillStyle='#8a6339';ctx.fillRect(x,y+2,w,8);
+  for(let i=0;i<Math.min(6,DEV.pend);i++){const bx=x-26+(i%2)*13,by=y-14+Math.floor(i/2)*13;ctx.fillStyle=['#b8894f','#a7783f'][i%2];ctx.fillRect(bx,by,12,12);ctx.fillStyle='#d08bff';ctx.fillRect(bx,by,12,3)}
+  ctx.fillStyle='#d9dde3';ctx.fillRect(x+12,y+6,22,14);ctx.fillStyle='#2b2f36';ctx.fillRect(x+60,y+4,18,12);ctx.fillStyle='#5fb3ff';ctx.fillRect(x+62,y+6,14,8);
+  rotulo('DEVOLUCIONES',x+w/2,y-6,DEV.pend?'#d08bff':'rgba(208,139,255,.55)',10);if(DEV.pend){ctx.fillStyle='#d08bff';ctx.beginPath();ctx.arc(x+w+8,y+4,8,0,6.29);ctx.fill();ctx.fillStyle='#16161e';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(String(DEV.pend),x+w+8,y+8)}}
+function drawContenedores(){rotulo('PATIO DE CONTENEDORES',-10.5*T,3.72*T,'rgba(255,255,255,.55)',11);
+  CONT12.forEach((c,i)=>{const s=SELLOS.c[i],x=c.x0*T,y=c.y0*T,w=(c.x1-c.x0+1)*T,h=(c.y1-c.y0+1)*T;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+3,y+5,w,h);
+    ctx.fillStyle='#2b2f36';ctx.fillRect(x+4,y+h-6,w-8,6);for(const wx of [x+10,x+22,x+w-26,x+w-14]){ctx.fillStyle='#16161e';ctx.fillRect(wx,y+h-8,8,9)}
+    ctx.fillStyle=s?s.col:'#2e6fb2';ctx.fillRect(x+2,y+2,w-4,h-10);ctx.fillStyle='rgba(0,0,0,.18)';for(let k=0;k<12;k++)ctx.fillRect(x+6+k*((w-12)/12),y+4,2,h-14);
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='bold 9px monospace';ctx.textAlign='left';if(s)ctx.fillText(s.cont,x+8,y+16);
+    ctx.fillStyle='#f5c518';ctx.fillRect(x+w-14,y+h/2-6,6,8);
+    if(s&&s.ret){ctx.strokeStyle='#e5484d';ctx.lineWidth=3;ctx.strokeRect(x+1,y+1,w-2,h-8);rotulo('RETENIDO',x+w/2,y+h/2+2,'#ff7b72',10)}
+    else if(s&&!s.hecho){const b=Math.sin(tiempo*4)*2;ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(x+w-11,y-6+b,7,0,6.29);ctx.fill();ctx.fillStyle='#1a1300';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('?',x+w-11,y-2.5+b)}
+    else if(s&&s.hecho){ctx.fillStyle='#3fb950';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('✓',x+w-11,y-2)}})}
+function drawParadero(){const x=PARAD.x0*T,y=PARAD.y*T,w=(PARAD.x1-PARAD.x0+1)*T;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+4,y+6,w,14);ctx.fillStyle='#5a6270';ctx.fillRect(x+6,y-2,4,22);ctx.fillRect(x+w-10,y-2,4,22);
+  ctx.fillStyle='#8a6339';ctx.fillRect(x+18,y+8,w-36,7);ctx.fillStyle='rgba(159,224,255,.35)';ctx.fillRect(x+2,y-8,w-4,12);ctx.fillStyle='#2f6fd0';ctx.fillRect(x+2,y-10,w-4,4);
+  ctx.fillStyle='#2f6fd0';ctx.fillRect(x+w+4,y-20,5,34);ctx.fillStyle='#fff';rr(x+w-6,y-34,26,18,3);ctx.fill();ctx.fillStyle='#2f6fd0';rr(x+w-1,y-31,16,11,2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+w+1,y-29,12,4);ctx.fillStyle='#16161e';ctx.fillRect(x+w+1,y-20,3,2);ctx.fillRect(x+w+10,y-20,3,2);
+  rotulo('PARADERO',x+w/2,y+28,'rgba(255,255,255,.75)',10);ctx.font='bold 7px system-ui';ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillText('MICRO 06:45 · 14:45 · 22:45',x+w/2,y+37)}
+function drawMicro(){if(MICRO.est==='nada')return;const x=MICRO.x,y=-12.45*T,L=3.6*T,Hh=1.05*T;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x-L/2+3,y-Hh/2+5,L,Hh);
+  ctx.fillStyle='#f4f4f4';rr(x-L/2,y-Hh/2,L,Hh,8);ctx.fill();ctx.fillStyle='#2f8f4e';ctx.fillRect(x-L/2,y+Hh/2-9,L,6);ctx.fillStyle='#2b3440';for(let k=0;k<6;k++)ctx.fillRect(x-L/2+10+k*17,y-Hh/2+4,13,7);
+  ctx.fillStyle='#16161e';ctx.fillRect(x+L/2-12,y-Hh/2+3,9,Hh-6);ctx.fillStyle='#ffe9a8';ctx.fillRect(x+L/2-3,y-Hh/2+3,3,5);ctx.fillRect(x+L/2-3,y+Hh/2-8,3,5);
+  ctx.fillStyle='#2f8f4e';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('ACERCAMIENTO',x-6,y+4);if(MICRO.est==='parado'){ctx.fillStyle='#16161e';ctx.fillRect(x-8,y+Hh/2-3,16,4)}}
+function drawCaido(){if(PC.est==='nada')return;const x=PC.x,y=PC.y;
+  ctx.save();ctx.translate(x,y);ctx.rotate(.35);ctx.fillStyle='#9c7442';ctx.fillRect(-14,-14,28,28);ctx.fillStyle='#6e4f2c';for(let k=0;k<3;k++)ctx.fillRect(-14,-12+k*10,28,2);ctx.restore();
+  for(const c of PC.cajas)if(!c.ok){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);ctx.fillStyle='#b8894f';ctx.fillRect(-6,-6,12,12);ctx.fillStyle='#e8e2d0';ctx.fillRect(-1,-6,2,12);if(c.rota){ctx.strokeStyle='#e5484d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-5,-5);ctx.lineTo(5,5);ctx.stroke()}ctx.restore()}
+  if(PC.est==='recoger'||PC.est==='reportar'){for(const dy of [-2.6,2.6]){const cy=y+dy*T;ctx.fillStyle='#ff8c1a';ctx.beginPath();ctx.moveTo(x-20,cy+7);ctx.lineTo(x-16,cy-7);ctx.lineTo(x-12,cy+7);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x+12,cy+7);ctx.lineTo(x+16,cy-7);ctx.lineTo(x+20,cy+7);ctx.closePath();ctx.fill();
+      for(let k=0;k<6;k++){ctx.fillStyle=k%2?'#16161e':'#f5c518';ctx.fillRect(x-14+k*5,cy-2,5,3)}}
+    ctx.save();ctx.translate(x,y-3.1*T);rotulo('PASILLO CERRADO',0,0,'#ff8c1a',10);ctx.restore()}}
+function drawMundo12(){drawSalaBat();drawZFrag();drawMeson();drawContenedores();drawParadero();drawMicro();drawCaido()}
+function ents12(){const L=[];for(const p of PAX)L.push({y:p.y,d:()=>persona(p.x,p.y,p.c,p.face,Math.sin(p.sw)*3)});return L}
+function drawOver12(){
+  if(P.grua&&P.carga&&typeof P.carga==='object'&&(P.carga.fr||P.carga.tp)){const fx2=P.x+P.face.x*44,fy=P.y+P.face.y*44-10;ctx.fillStyle=P.carga.fr?'#e5484d':'#9b59f0';rr(fx2-16,fy-6,32,11,3);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillText(P.carga.fr?'FRÁGIL':'TEMPORADA',fx2,fy+2)}
+  if(!P.grua&&BAT.carga){ctx.fillStyle='rgba(0,0,0,.55)';rr(GRUA_LIBRE.x-40,GRUA_LIBRE.y-58,80,15,5);ctx.fill();ctx.fillStyle=BAT.v>=100?'#3fb950':'#f5b72e';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('Cargando '+Math.round(BAT.v)+'%',GRUA_LIBRE.x,GRUA_LIBRE.y-47)}
+  const jr=nId('jefeRecepcion');if(jr&&puedeAscender()){const b=Math.sin(tiempo*4)*2;ctx.fillStyle='#d08bff';ctx.beginPath();ctx.arc(jr.x+14,jr.y-48+b,8,0,6.29);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('▲',jr.x+14,jr.y-44+b)}
+  const pv=nId('prevencionista');if(pv&&(PC.est==='reportar'||(!CAR.lic&&Math.hypot(GRUA_LIBRE.x-P.x,GRUA_LIBRE.y-P.y)<12*T))){const b=Math.sin(tiempo*4)*2;ctx.fillStyle=PC.est==='reportar'?'#3fb950':'#f5b72e';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('!',pv.x+12,pv.y-44+b)}}
+function drawHud12(){const Wc=vw*zoom;ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(P.grua){const w=168,x=Wc/2-w/2,y=8,lo=BAT.v<=25,bl=lo&&Math.floor(tiempo*3)%2;ctx.fillStyle='rgba(13,16,21,.82)';rr(x,y,w,26,8);ctx.fill();ctx.strokeStyle=lo?'#e5484d':'#2a3140';ctx.lineWidth=1;rr(x,y,w,26,8);ctx.stroke();
+    ctx.strokeStyle='#c9d1dc';ctx.lineWidth=1.5;ctx.strokeRect(x+10,y+7,34,12);ctx.fillStyle='#c9d1dc';ctx.fillRect(x+44,y+10,3,6);ctx.fillStyle=bl?'#2a3140':lo?'#e5484d':BAT.v<50?'#f5b72e':'#3fb950';ctx.fillRect(x+12,y+9,30*BAT.v/100,8);
+    ctx.fillStyle='#e9eef5';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('Batería grúa '+Math.round(BAT.v)+'%',x+54,y+17)}
+  if(MEDT){const a=Math.min(1,MEDT.t*2,(3.6-MEDT.t)*4),w=300,x=Wc/2-w/2,y=150;ctx.globalAlpha=Math.max(0,a);ctx.fillStyle='rgba(21,26,35,.95)';rr(x,y,w,58,12);ctx.fill();ctx.strokeStyle='#f5b72e';ctx.lineWidth=2;rr(x,y,w,58,12);ctx.stroke();
+    medalla(x+32,y+33,17,MEDT.m,true);ctx.textAlign='left';ctx.fillStyle='#f5b72e';ctx.font='bold 12px system-ui';ctx.fillText('¡Medalla nueva!',x+62,y+22);ctx.fillStyle='#e9eef5';ctx.font='bold 15px system-ui';ctx.fillText(MEDT.m.n,x+62,y+40);ctx.fillStyle='#8d99ab';ctx.font='11px system-ui';ctx.fillText(MEDT.m.d,x+62,y+53);ctx.globalAlpha=1}}
+// --- guardar y cargar
+function datos12(){return {car:CAR,bat:BAT.v,dev:DEV.pend,frag:FRAG.n}}
+const _cargar12=cargar;
+cargar=function(){_cargar12();let s=null;try{s=JSON.parse(localStorage.getItem(claveSlot())||'null')}catch(e){}
+  carDefault();BAT.v=100;BAT.carga=false;DEV.pend=2;DEV.turno=null;FRAG.n=0;LIQ.pend=null;MEDQ.length=0;MEDT=null;if(PC.k&&LOCK[PC.k]==='caido')delete LOCK[PC.k];PC.est='nada';PC.cajas=[];PC.dia=0;
+  if(s&&s.D12){const d=s.D12;Object.assign(CAR,d.car||{});CAR.cnt=CAR.cnt||{};CAR.med=CAR.med||{};CAR.hoy=CAR.hoy||{pal:0};if(typeof d.bat==='number')BAT.v=d.bat;if(typeof d.dev==='number')DEV.pend=d.dev;FRAG.n=d.frag||0;
+    if(CAR.diaPago>RELOJ.dia)CAR.diaPago=RELOJ.dia}
+  else if(s){CAR.lic=true;CAR.dias=Math.max(0,((s.RELOJ&&s.RELOJ.dia)||1)-1);CAR.diaPago=RELOJ.dia;
+    for(const m of MEDALLAS)if(m.ok())CAR.med[m.id]=RELOJ.dia}// partidas de antes: ya manejaban grúa
+  else CAR.diaPago=RELOJ.dia};
+
+/* ---------- RAMA 13: MODISMOS DE LA SUPERVISORA, EL JEFE DE RECEPCIÓN Y EL INBOUND DE CHALECO AZUL ---------- */
+// La supervisora saluda con apodos dulces y le gusta el doble sentido pícaro.
+// El jefe de recepción es venezolano, pero habla puro chileno: cariñoso y relajado, hasta que se estresa.
+// El inbound de chaleco azul la molesta con dobles sentidos.
+const MOD={dia:-1};
+const SALUDO_SUP=['¡Hola, corazón de melocotón!','¡Hola, mi cielo! ¿Cómo amaneciste?','Hola, bombón de chocolate. ¿Vienes a trabajar o a mirar?','¿Qué tal, terroncito de azúcar?','Hola, mi rey. Llegaste justo cuando te necesitaba… para trabajar, eh.','¡Hola, pastelito de crema! Qué bien te ves hoy.',
+ 'Hola, mi tesoro. ¿Me extrañaste?','¡Llegó el más lindo de la bodega! Bueno, el segundo, después de mí.','Hola, frutillita del campo.','¿Qué tal, mi caramelo? Tan dulce como siempre.','Hola, cuchito. ¿Dormiste bien o te trasnochaste?','¡Hola, manjarcito! Pasa, pasa.',
+ 'Hola, guapo. No te pongas colorado, que te digo la verdad.','¡Mi alfajor favorito! ¿Cómo estás?','Hola, mi chocolatito con almendras.','¿Qué hubo, mi sol? Hoy alumbras la bodega.'];
+const DICHOS_SUP=[
+ ['Yo siempre digo: lo importante no es el tamaño del pallet, sino cómo lo acomodas.','¿Qué? Hablo de logística, mijo.'],
+ ['A mí me gustan los turnos largos… y bien aprovechados.','¡De trabajo, oye! Qué te imaginas.'],
+ ['Si me vas a traer algo, que venga grande y bien envuelto.','Un pallet con film, digo. ¿Qué pensaste?'],
+ ['Cuidado con la pistola del chaleco azul, que dispara cuando quiere.','La de escanear, obvio. Ay, esa mente.'],
+ ['Aquí todos meten mano… al inventario, digo.','Qué mal pensado eres, corazón.'],
+ ['Me encanta cuando llegan los camiones bien cargados.','Y descargarlos despacito, con cariño.'],
+ ['El secreto de un buen turno es empezar suavecito y terminar con todo.','Con todo el inventario cuadrado, digo.'],
+ ['A esta hora ya me tiemblan las piernas.','De tanto subir la escalera al casino, ¿qué creías?'],
+ ['A mí no me asustan las cosas duras.','Los turnos duros, digo. Los de noche.'],
+ ['Yo prefiero que me lo hagan rápido y bien.','El conteo cíclico, po. Rápido y bien.'],
+ ['Cuando algo no entra, hay que empujarlo con cariño.','El pallet al rack, mijo. Con la grúa.'],
+ ['¿Sabes qué me gusta de los grueros? Cómo levantan.','Los pallets, oye. Puros pallets.'],
+ ['Después de las seis me pongo más cariñosa.','Será el café del casino. Me pega fuerte.'],
+ ['No me gusta quedarme a medias.','Con las misiones del día, digo. Las termino todas.'],
+ ['Hay que tenerla bien firme… la planilla, digo. Sin borrones.'],
+ ['Ese pallet está bien parado, ¡así me gusta!','Derechito en el rack, como debe ser.'],
+ ['¿Tú también sientes calor? Es que en los andenes se pone bueno.','El ambiente, digo. Por los camiones.'],
+ ['Yo con la cinta de embalar hago maravillas.','No me mires así, hablo de envolver cajas.'],
+ ['El que madruga, Dios lo ayuda. Y el que trasnocha, yo lo despierto.'],
+ ['Mijo, tú tienes cara de buen trabajador. Y de buen pallet también.','Bien armado, digo. Ay, qué risa.']];
+const DICHOS_JEFE=[
+ ['¡Hola, campeón! ¿Cómo estai?','Tranqui, que hoy la cosa viene suave… creo.'],
+ ['En este particular, los camiones vienen atrasados.','Pero no importa, si po. Sacamos la pega igual.'],
+ ['¿Viste el andén 9 despejado?','Esto es shoro, compadre. Puro shoro.'],
+ ['¿Y la wea? ¿Quién dejó la transpaleta en medio del pasillo?','Ah… fui yo. Ya, ya, sin drama.'],
+ ['Si po, si po. Tú dale nomás, que yo te cubro.'],
+ ['Oye, weón, ¿almorzaste?','Anda a comer algo, que con la guata vacía no se trabaja.'],
+ ['En este particular te quiero decir algo:','buena pega, oh. En serio.'],
+ ['¡Chucha! ¡Tres camiones juntos!','…Ya. Respira, respira. Si po, sale igual.'],
+ ['¡La cagó! Se cayó el sistema otra vez.','Tranquilo, tranquilo. Esto es shoro, pero lo sacamos.'],
+ ['Cachai que hoy entraron más pallets que ayer.','Esto es shoro, compadre. Nos fue la raja.'],
+ ['¿Qué onda, compadre? ¿Todo filete?','Ya po, así me gusta.'],
+ ['En este particular, cabro, la pistola se carga en la noche, no en la mañana.','¿Cachai? Si po.'],
+ ['No me vengai con cuentos, weón, que yo también fui inbound.','…bueno, una semana. Pero igual.'],
+ ['Oye, ¿quién se comió mi sopaipilla?','¡Chucha! Era la última. Ya, no importa, la wea.'],
+ ['Tranqui, tranqui. Aquí nadie se muere por un pallet chueco.','…pero enderézalo igual, por si acaso.'],
+ ['Hoy ando con la pila puesta, compadre.','Mañana no sé, pero hoy sí.'],
+ ['Me duele la guata de tanta risa con el chaleco azul.','Ese weón es lo más.'],
+ ['En este particular, la gerencia quiere números.','Y números les vamos a dar, si po. Del uno al diez.'],
+ ['¡Puta la wea! ¿Otra vez sin film ese pallet?','…Ya, ya. Lo envuelvo yo. Calma.'],
+ ['¿Sabís qué? Este equipo es shoro.','No se los digo mucho, pero lo pienso harto.'],
+ ['Ando más perdido que el teni en la micro.','¿Alguien vio mi radio?'],
+ ['Fome el turno sin camiones, ¿cierto?','Ya va a llegar uno. Siempre llega uno.'],
+ ['La supervisora me dice "corazón de melocotón".','Igual me gusta, no les voy a mentir.'],
+ ['¡Al tiro, cabros, al tiro! Que el camión no espera.'],
+ ['Si te tinca, pasa por el carrito de la tía.','Yo invito. Hoy sí. Creo.']];
+const DICHOS_AZUL=[
+ ['¿La supervisora preguntó por mí? Es que no se resiste.','Al número 1 del inbound, digo.'],
+ ['Yo trabajo con la pistola en la mano todo el día.','La de escanear, compadre. Mente cochina.'],
+ ['Me gustan los pallets grandes y bien parados.','En el andén, ¿ya? Bien estibados.'],
+ ['¿Sabes cuál es mi secreto? Lo meto todo al sistema.','El inventario, po. ¿Qué entendiste?'],
+ ['Si la jefa dice "once", yo ya sé qué contestar.','Pero no te lo digo aquí, que está el prevencionista.'],
+ ['A mí me dicen el rapidito del andén.','Por lo que escaneo, compadre. Rápido y sin errores.'],
+ ['La transpaleta y yo tenemos una relación especial.','Yo la empujo y ella se deja.'],
+ ['Cuando la jefa me pide que se lo deje firme, yo cumplo.','El pallet con film, obvio.'],
+ ['¿Viste cómo me mira la supervisora?','Me mira porque no he escaneado nada, pero igual cuenta.'],
+ ['Yo no me canso nunca. Aguante puro.','Hasta las cinco. A las cinco me canso.'],
+ ['Este chaleco azul tiene más historias que un camionero.','Y todas con final feliz… para el inventario.'],
+ ['Si te piden algo largo y duro, mándamelo a mí.','Los turnos dobles, compadre. ¿Qué pensaste?'],
+ ['Cuando me agacho a recoger cajas, la jefa se ríe.','Dice que tengo buena técnica.'],
+ ['Yo no la tengo chica… la pistola, digo. Es la grande, la del andén 8.'],
+ ['El otro día la jefa me dijo "qué grande eres".','Hablaba de mi récord de escaneo, obvio.'],
+ ['A mí me gusta que me griten.','El jefe, cuando grita "¡ESCANEEN!". Me motiva.'],
+ ['¿Quieres saber cómo se mete un pallet al rack sin raspar?','Despacito, con paciencia y mirando bien.'],
+ ['Soy como el café de la máquina: caliente y siempre disponible.']];
+const pick13=L=>L[Math.floor(Math.random()*L.length)];
+const _relLineas13=relLineas;
+relLineas=function(n,r){const out=_relLineas13(n,r);if(!n||!out||!out.l)return out;const l=out.l.slice();
+  if(n.id==='jefe'){if(out.fin)l.unshift(pick13(SALUDO_SUP));else if(Math.random()<.65)return {l:[pick13(SALUDO_SUP)].concat(pick13(DICHOS_SUP)),fin:out.fin};else l.unshift(pick13(SALUDO_SUP));return Object.assign({},out,{l})}
+  if(n.id==='jefeRecepcion'&&!out.fin&&!puedeAscender()&&Math.random()<.6)return {l:pick13(DICHOS_JEFE).slice()};
+  if(n.id==='recepcion'&&!out.fin&&Q2.estado==='cobrada'&&Math.random()<.55)return {l:pick13(DICHOS_AZUL).slice()};
+  return out};
+// charlas nuevas entre ellos
+CHARLAS.push(
+ [['jefe','Chiquillos, ¿alguien me trae el pallet más grande del andén?'],['recepcion','Ah, ¿te gustan grandes, jefa?','o'],['jefe','¡Grandes las ganas que tengo de mandarte a la cubiscan!'],['inbC','JAJAJA']],
+ [['jefe','A las once nos juntamos en el casino, ¿ya?'],['recepcion','¿Once? Chúpalo entonce.','o'],['jefe','¡Ya po, desubicado! Once de tomar té.'],['inbP','No aprende nunca.']],
+ [['jefe','Hola, corazón de melocotón.'],['recepcion','¿A mí o al pallet, jefa?','o'],['jefe','Al pallet, que está más ordenadito que tú.']],
+ [['recepcion','Jefa, ¿le ayudo con eso? Tengo buena mano.','o'],['jefe','Buena mano pa’ la pistola, nomás.'],['recepcion','¡La de escanear, jefa! Mal pensada.']],
+ [['jefe','Me encanta cuando llegan los camiones bien cargados.'],['recepcion','Y a mí me encanta cuando usted lo dice así.','o'],['jefe','¡Ay, este niño! A trabajar.']],
+ [['jefeRecepcion','En este particular, cabros, quiero los andenes limpios.'],['recepcion','Si po, jefe. Como siempre.','o'],['jefeRecepcion','¡Eso, mi mejor elemento! Esto es shoro.']],
+ [['jefeRecepcion','¿Y la wea que hace este pallet acá?'],['inbP','Lo dejó el número 1, jefe.'],['recepcion','Lo dejé estratégicamente.','o'],['jefeRecepcion','Si po, estratégico. Muévelo igual, weón.']],
+ [['jefe','Jefe, ¿cómo va el andén 10?'],['jefeRecepcion','Va bien… en este particular, más o menos.'],['jefe','¿Más o menos bien o más o menos mal?'],['jefeRecepcion','¡Chucha, ya voy a ver!']],
+ [['jefe','Oye, chaleco azul, ¿por qué tan contento?'],['recepcion','Porque la vi a usted, terroncito de azúcar.','o'],['jefe','Terroncito te voy a dar yo… de trabajo. ¡Escanea!']],
+ [['jefe','¿Quién me va a ayudar a levantar esto?'],['recepcion','Yo, jefa. Yo levanto todo.','o'],['jefe','Ay, sí, se nota. Levantas puras sospechas.']],
+ [['jefe','Este turno está duro, chiquillos.'],['recepcion','Así le gusta a usted, ¿o no, jefa?','o'],['jefe','¡Desubicado! Me gusta el turno TRANQUILO.'],['inbC','Se puso roja la jefa.']],
+ [['recepcion','Jefa, se me cayó la pistola.','o'],['jefe','Recógela, pues, mijo.'],['recepcion','¿Y si me agacho y me mira?'],['jefe','Te miro el rendimiento, nomás. ¡Apúrate!']],
+ [['jefe','Necesito a alguien que me lo haga rápido.'],['recepcion','¡Aquí estoy, jefa!','o'],['jefe','El inventario, mijo. ¡El inventario!'],['inbP','Siempre cae solito.']],
+ [['jefe','Hola, bombón de chocolate.'],['inbC','Hola, jefa.'],['recepcion','¿Y a mí no me dice nada?','o'],['jefe','A ti te digo: ¡a escanear, caramelo!']],
+ [['recepcion','Jefa, ¿le gusta el film bien apretadito?','o'],['jefe','Me gusta el pallet bien envuelto, que es distinto.'],['recepcion','Es lo mismo, jefa.'],['jefe','¡No es lo mismo, cochino!']],
+ [['jefe','¿Me pasas la cinta? La gruesa.'],['recepcion','Ah, ¿la quiere gruesa?','o'],['jefe','Para las cajas, desubicado.'],['encargado','Mmm. Yo no escuché nada.']],
+ [['jefe','Hoy viene el gerente, pórtense bien.'],['recepcion','Yo siempre me porto bien, jefa.','o'],['jefe','Tú te portas como quieres, que es distinto.']],
+ [['jefeRecepcion','¿Qué onda, cabros? ¿Todo filete?'],['inbC','Todo bien, jefe.'],['jefeRecepcion','Ya po, así me gusta. ¡Esto es shoro!']],
+ [['jefeRecepcion','¡Chucha! ¿Quién escaneó dos veces el mismo pallet?'],['inbP','Yo no fui.'],['recepcion','Yo tampoco. Yo escaneo una vez y con estilo.','o'],['jefeRecepcion','Ya, ya. La wea igual, revísenlo.']],
+ [['jefeRecepcion','En este particular, ¿alguien sabe dónde quedó mi café?'],['inbC','Se lo tomó el chaleco azul, jefe.'],['recepcion','Estaba frío igual.','o'],['jefeRecepcion','¡Si po, porque lo dejé enfriar, weón!']],
+ [['jefeRecepcion','Cabros, hoy nos fue la raja.'],['recepcion','Gracias a mí, jefe.','o'],['jefeRecepcion','Gracias a todos, campeón. Pero un poquito más a ti, ya.']],
+ [['jefe','Jefe, ¿y usted por qué tan colorado?'],['jefeRecepcion','En este particular… me estresé un poquito.'],['jefe','Ay, corazón de melocotón, tómese un té.'],['jefeRecepcion','Si po. Con azúcar.']],
+ [['jefeRecepcion','¡Puta la wea, otro camión sin guía!'],['encargado','Mmm. Así no lo recepciono.'],['jefeRecepcion','Ya, calma… calma. Llamo al proveedor. Tranqui.']],
+ [['grua1','Jefe, ¿le hago un show con la grúa?'],['jefeRecepcion','¡Ni se te ocurra, weón! Que el prevencionista anda cerca.'],['grua1','Ya po, otro día.']],
+ [['jefe','Los grueros me encantan: siempre lo dejan arriba.'],['recepcion','¿El ánimo, jefa?','o'],['jefe','¡El pallet, en el rack! Ustedes son terribles.']]);
+// gritos del jefe cuando se estresa
+GRITOS.push('¡¿Y LA WEA?! ¡¿Quién dejó ese pallet ahí?!','¡En este particular, cabros, esto NO es shoro! ¡Muévanse!','¡Chucha, el andén lleno otra vez!','¡Puta la wea! ¿Nadie escanea en esta bodega?','¡La cagó! ¡Tres camiones y nadie en el andén!','¡¿Qué wea es esta?! ¡Ese pallet está chueco!','¡Ya po, cabros, al tiro! ¡El camión no espera!','¡Me tienen chato! ¡ESCANEEN!','¡Chucha la wea, se cayó el sistema!','¡¿Dónde está la transpaleta?! ¡Puta la wea!');
+// conversaciones del break: cambian cada día
+const GB_ALT={
+ g1:[GB_CHARLA.g1,
+  [[1,'Hola, tía bella. Un café, porfa.'],[0,'Para mí un completo, pero grande, tía.'],[1,'Ay, este siempre lo quiere todo grande.'],[0,'Ah, ¿y a usted no le gustan grandes, jefa?'],[1,'¡Come y calla, desubicado!'],[2,'Mmm. Un as. Y la boleta.']],
+  [[1,'Tía, ¿hay once para la tarde?'],[0,'¿Once? Chúpalo entonce.'],[1,'¡Ya po! Delante de la tía no.'],[2,'Yo no escuché nada. Un as, por favor.'],[1,'Hola, corazón de melocotón… a ti no, a la empanada.']],
+  [[0,'Tía, una sopaipilla bien calientita.'],[1,'Igual que tú, ¿no, chaleco azul?'],[0,'¡Jefa! ¿Me está coqueteando?'],[1,'Te estoy pidiendo que te apures, mijo.'],[2,'Mmm. Dos sopaipillas. Sin pebre.']],
+  [[1,'Tía, un café cargadito, que el turno está duro.'],[0,'Así le gusta a la jefa, duro y cargadito.'],[1,'¡El café, desubicado!'],[2,'Esta conversación no la voy a anotar en la guía.']]],
+ g2:[GB_CHARLA.g2,
+  [[0,'Jefe, la Yenny anda sonando raro otra vez.'],[1,'Si po, la wea suena como licuadora.'],[2,'¿Y usted se tomó la presión? Lo veo rojo.'],[1,'En este particular estoy tranqui. Tranqui, tranqui.'],[0,'Hasta que llegue el próximo camión.'],[1,'¡No me lo recuerdes, weón!']],
+  [[1,'Tía, un italiano. Del grande, que hoy fue shoro el turno.'],[2,'Shoro, pero sin mayonesa, jefe.'],[1,'Si po, si po… bueno, un poquito.'],[0,'Yo le guardo el secreto.']],
+  [[1,'Tía, dos empanadas. Ando con la guata pegada al espinazo.'],[0,'Jefe, ¿y la dieta?'],[1,'¿Qué dieta, weón? En este particular, la dieta empieza el lunes.'],[2,'Eso dijo el lunes pasado.']],
+  [[2,'Jefe, ¿durmió algo anoche?'],[1,'Dos horas, compadre. Pero bien dormidas.'],[0,'Con razón anda gritando.'],[1,'¡No ando gritando, weón! …Ya, un poquito.']]]};
+function updRama13(dt){if(MOD.dia!==RELOJ.dia){MOD.dia=RELOJ.dia;for(const g in GB_ALT){if(GB.act.some(a=>a.g.id===g))continue;GB_CHARLA[g]=GB_ALT[g][RELOJ.dia%GB_ALT[g].length]}}}
+
+/* ---------- RAMA 14: EQUIPO DE INVENTARIO (supervisora, 4 operarias, administrativo, 2 Yenny y transpaleta eléctrica) ---------- */
+// Pame (supervisora, ropa casual) arma las rondas. Javi y Coni cuentan en piso con la transpaleta eléctrica.
+// Dani y Fer cuentan en altura con la Yenny de inventario. El administrativo revisa los KPI en su puesto de la oficina.
+// Las dos Yenny (técnico e inventario) y la transpaleta eléctrica se cargan en la sala de carga, al lado del despacho.
+const INV14={dia:0,hoy:{ubis:0,ok:0,dif:0},total:0,charlaT:20,admT:30,pameT:0,
+  yCasa:{x:-17.9*T,y:22.3*T},tCasa:{x:-15.2*T,y:28.45*T},tDir:{x:-1,y:0}};
+YENNY_CASA.x=-15.2*T;YENNY_CASA.y=22.3*T;// la Yenny del técnico ahora vive en la sala de carga
+const CASA14={invPame:[34.5,18.45],invJavi:[30.4,18.6],invConi:[31.6,18.6],invDani:[36.6,18.6],invFer:[37.6,18.6],invAdm:[3.5,16.45]};
+const NOM14={invPame:'Pame',invJavi:'Javi',invConi:'Coni',invDani:'Dani',invFer:'Fer',invAdm:'Administrativo de inventario'};
+NPCS.push(
+ {id:'invPame',nombre:'Pame (inventario)',x:34.5*T,y:18.45*T,dibujo:'invPame',pendiente:false},
+ {id:'invJavi',nombre:'Javi',x:30.4*T,y:18.6*T,dibujo:'invJavi',pendiente:false},
+ {id:'invConi',nombre:'Coni',x:31.6*T,y:18.6*T,dibujo:'invConi',pendiente:false},
+ {id:'invDani',nombre:'Dani',x:36.6*T,y:18.6*T,dibujo:'invDani',pendiente:false},
+ {id:'invFer',nombre:'Fer',x:37.6*T,y:18.6*T,dibujo:'invFer',pendiente:false},
+ {id:'invAdm',nombre:'Administrativo',x:3.5*T,y:16.45*T,dibujo:'invAdm',pendiente:false},
+ {id:'yennyInv',nombre:'Yenny de inventario',x:-17.9*T,y:22.3*T,yenny:true,veh14:'yenny',pendiente:false},
+ {id:'tpeInv',nombre:'Transpaleta eléctrica',x:-15.2*T,y:28.45*T,tpe14:true,veh14:'tpe',dir:{x:-1,y:0},pendiente:false});
+BRK.no.push('invPame','invJavi','invConi','invDani','invFer','invAdm','yennyInv','tpeInv');
+Object.assign(CARAS,{invPame:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]},invJavi:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]},invConi:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]},
+  invDani:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]},invFer:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]},invAdm:{L:[8,9,8,9],R:[12,13,8,9],M:[9,12,11,11]}});
+Object.assign(GESTOS,{invPame:['escribe','saluda','escribe'],invJavi:['estira','saluda'],invConi:['escribe','escribe'],invDani:['estira','rasca'],invFer:['escribe','saluda'],invAdm:['escribe','escribe','reloj']});
+// rutas (en baldosas)
+const PIE_A_SALA=[[1.5,20.9],[1.5,28.6],[-1.5,28.6],[-12.4,26.8],[-14.2,26.8]];
+const SALA_A_CRUCE=[[-14.2,26.8],[-12.4,26.8],[-8.5,28.2],[-8.5,32.45]];
+const TEC_A_SALA=[[12.4,17.4],[12.4,20.9],[1.5,20.9],[1.5,28.6],[-1.5,28.6],[-12.4,26.8],[-14.2,26.8],[-15.2,26.8],[-15.2,23.45]];
+const SALA_A_REC=[[-15.2,26.8],[-12.4,26.8],[-1.5,28.6],[1.5,28.6],[1.5,20.9],[12.4,20.9],[12.6,18.2]];
+const turno14=()=>true;// trabajan en todos los turnos
+const PAR14={
+  alt:{tipo:'alt',d:'invDani',s:'invFer',veh:'yennyInv',est:'casa',t:20,ax:null,filas:[],k:0,alza:0,pal:0,wd:null,ws:null,dD:0,dS:0,lt:0,K:null,sd:1},
+  piso:{tipo:'piso',d:'invJavi',s:'invConi',veh:'tpeInv',est:'casa',t:45,ax:null,filas:[],k:0,alza:0,pal:0,wd:null,ws:null,dD:0,dS:0,lt:0,K:null,sd:1}};
+const Q14={estado:'nada',tipo:'alt',ax:null,ubis:[],rondas:0,espera:0};
+const pasL=ax=>'ABCDEFGHI'[PASILLOS_X.indexOf(ax)]||'?';
+function lbl14(s,x,y,c){ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=c||'#fff';ctx.fillText(s,x,y)}
+function ruta14(w,pts){w.ruta=pts.map(([x,y])=>({x:x*T,y:y*T}))}
+function nw14(n){return {n,ruta:[],dir:{x:0,y:1},bob:0}}
+// ---------- máquinas ----------
+function vehLibre(id){return nId(id)}
+function devolverVeh(id){if(nId(id))return;const yen=id==='yennyInv';const c=yen?INV14.yCasa:INV14.tCasa;
+  NPCS.push(yen?{id:'yennyInv',nombre:'Yenny de inventario',x:c.x,y:c.y,yenny:true,veh14:'yenny',pendiente:false}:{id:'tpeInv',nombre:'Transpaleta eléctrica',x:c.x,y:c.y,tpe14:true,veh14:'tpe',dir:{x:-1,y:0},pendiente:false})}
+function quitarVeh(id){const v=nId(id);if(v){const i=NPCS.indexOf(v);if(i>=0)NPCS.splice(i,1)}return v}
+function soltarVeh14(){if(MJ&&MJ.tipo==='conteo14')cerrarMJ();if(P.yenny){P.yenny=false;devolverVeh('yennyInv')}if(P.tpe){P.tpe=false;devolverVeh('tpeInv')}P.alza=0;P.pal=0;P.subir=false}
+// ---------- rondas del equipo ----------
+function elegirPasillo14(yo){const otro=yo===PAR14.alt?PAR14.piso:PAR14.alt;
+  const ops=PASILLOS_X.filter(x=>{const K=keyRack(x*T);if(LOCK[K])return false;if(enZona(P,K))return false;if(otro.ax===x)return false;if(Q14.estado==='activa'&&Q14.ax===x)return false;if(Q5.estado==='activa'&&Q5.ubis.some(u=>u.est!=='ok'&&Math.abs(u.sx+.5-x)<1.6))return false;if(PERDIDAS.some(b=>Math.abs(b.x/T-x)<2))return false;
+    if(NPCS.some(n=>n.grua&&enZona(n,K)))return false;if(PC&&PC.k===K)return false;return true});
+  return ops.length?ops[Math.floor(Math.random()*ops.length)]:null}
+function decirPar(n,s,dur,c){if(n&&cerca2(n.x,n.y,700))burbuja(n,s,dur||2.6,c||'#1f5130')}
+const SALIDA_PAME=['¡Dani, Fer! A buscar la Yenny, que hoy toca nivel 4.','¡Javi, Coni! Transpaleta y a contar piso, chiquillas.','Ya, equipo: conteo ciego, nada de mirar el sistema.','Vayan con calma y con el chaleco puesto, ¿ya?'];
+const CUENTA_ALT=['Nivel 4… 9, 10, 11…','¡Desde aquí se ve toda la bodega!','Fer, ¿me anotas 14?','Uy, aquí hay una caja abierta.','12, 13… ¡14! Listo.'];
+const CUENTA_PISO=['Saco el pallet… ¡ojo los pies!','8, 9, 10… ¿y esta etiqueta?','Coni, cuenta tú, que yo me pierdo.','Pallet afuera. ¡Cuenta rápido!','Lo guardo derechito, como nuevo.'];
+const BRIEF14={alt:[['Dani, Fer: hoy toca nivel 4 en {z}. Pasillo libre, ¿ya?','¡Voy por la Yenny!','Llevo la tablet y los conos.'],['Chiquillas, conteo en altura. Ojo con las grúas.','Arriba no se corre, ya sé, jefa.','Yo cierro el pasillo.'],['Ronda en altura, conteo ciego. Nada de mirar el sistema.','¿Ni un poquito?','Ni un poquito, Dani.']],
+  piso:[['Javi, Coni: conteo en piso en {z}. Saquen pallet por pallet.','¡Transpaleta lista en un minuto!','Yo anoto, ella maneja.'],['Equipo de piso, hoy pillamos diferencias. Las cajas no se cuentan solas.','¡A la orden, jefa!','Lentes limpios, vamos.'],['Ronda de piso. Javi, despacito con la transpaleta.','¿Despacito? No conozco esa palabra.','Yo la freno, Pame.']]};
+const CHARLA14={alt:[['Dani, ¿cuántas ves desde arriba?','¡Las mismas que tú, pero en 3D!'],['¿Te mareas allá arriba?','Solo cuando me hablas del Excel.'],['Viene una grúa. Espera.','Esperando, vigía.'],['Anoto: nivel 4, cara A.','Y la etiqueta está chueca. Anótala también.'],['¿Te sostengo la Yenny?','Con la mirada basta, Fer.']],
+  piso:[['Javi, esta caja dice otra cosa.','¡A VAS con ella!'],['Saca el pallet un poquito más.','¡Ahí va, sin chocar!'],['¿Cuántas te dan?','Catorce. Y a ti también, espero.'],['Uf, este pallet pesa.','Por eso tenemos la eléctrica, Coni.'],['Etiqueta OK, cantidad OK.','¡Siguiente, que vamos volando!']]};
+const REPORTE14={alt:[[35.4,19.45],[36.4,19.45]],piso:[[33.6,19.45],[32.6,19.45]]};
+const SALUDO14=['¡Hola! ¿Vienes a contar con nosotras?','¡Ey! La Pame tiene rondas si quieres.','¡Hola, hola! No pises la línea amarilla.','¿Viste el gráfico del administrativo? Vamos arriba.','¡Buenas! Si ves la Yenny libre, avísanos.'];
+const VIGIA=['Nadie pasa: Yenny arriba.','¡Ojo la grúa! Ah no, era el jefe.','Anotado en la tablet.','Baja despacito, Dani.'];
+function updPar(R,dt){const D=nId(R.d),S=nId(R.s);if(!D||!S)return;
+  const pierna=(vd,vs)=>{let fin=true;R.lt+=dt;
+    const paso=(w,v)=>{const n=w.n,ox=n.x,oy=n.y;if(!(w.fant>0)){if(Math.hypot(n.x-(w.qx??n.x),n.y-(w.qy??n.y))<.5)w.qt=(w.qt||0)+dt;else w.qt=0;w.qx=n.x;w.qy=n.y;if(w.qt>4){w.qt=0;w.fant=1.6}}const r=caminar(w,dt,v);if(!libre(n.x,n.y,5)&&libre(ox,oy,5)){n.x=ox;n.y=oy;w.rev=(w.rev||0)+dt;if(w.rev>1.2&&w.ruta[0]){n.x=w.ruta[0].x;n.y=w.ruta[0].y;w.ruta.shift();w.rev=0}}else if(libre(n.x,n.y,5))w.rev=0;return r};
+    if(R.dD>0){R.dD-=dt;fin=false}else if(R.wd.ruta.length&&!paso(R.wd,vd))fin=false;
+    if(R.dS>0){R.dS-=dt;fin=false}else if(R.ws.ruta.length&&!paso(R.ws,vs))fin=false;
+    if(R.ax!=null&&['aFila','subir','contar','bajar'].includes(R.est)){const enP=n=>Math.abs(n.x-R.ax*T)<40&&(n.y<31.9*T||n.y>33.1*T);for(const w of [R.wd,R.ws])if(enP(w.n)){w.n.x=R.ax*T;if(w.ruta.length>1)w.ruta=[w.ruta[w.ruta.length-1]];if(w.ruta[0])w.ruta[0].x=R.ax*T}}
+    if(R.lt>150){// algo los dejó pegados: llegan igual
+      for(const w of [R.wd,R.ws]){const p=w.ruta[w.ruta.length-1];if(p){w.n.x=p.x;w.n.y=p.y;w.ruta=[]}}R.dD=0;R.dS=0;return true}
+    return fin};
+  const vD=D._veh==='yenny'?50:D._veh==='tpe'?82:62,vS=D._veh?Math.min(62,vD):62;
+  if(!R.wd)R.wd=nw14(D);if(!R.ws)R.ws=nw14(S);R.wd.n=D;R.ws.n=S;
+  const casa=id=>CASA14[id];
+  switch(R.est){
+  case 'casa':{R.t-=dt;if(R.t>0)return;if(!turno14()||!vehLibre(R.veh)||(Q14.estado==='activa'&&Q14.tipo===R.tipo)){R.t=12;return}
+    R.est='brief';R.bt=0;R.sd=Math.random()<.5?1:-1;R.cnt=0;R.dif=0;return}
+  case 'brief':{const pm=nId('invPame');if(R.bt===0&&PAME14.est!=='casa'&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
+    const L=BRIEF14[R.tipo];const k=R.bk==null?(R.bk=Math.floor(Math.random()*L.length)):R.bk;const B=L[k];
+    if(at(.01))decirPar(pm,B[0].replace('{z}',R.sd>0?'la parte de arriba de los racks':'la parte de abajo de los racks'),2.6,'#6b3fa0');if(at(2.3))decirPar(D,B[1],2.2);if(at(4.4))decirPar(S,B[2],2.2);
+    if(R.bt<6.4)return;R.bk=null;
+    const v=nId(R.veh);if(!v){R.est='casa';R.t=15;return}const sx=v.x/T,sy=R.tipo==='alt'?v.y/T+1.15:v.y/T-.9;
+    ruta14(R.wd,[[casa(R.d)[0],20.9]].concat(PIE_A_SALA,[[sx,26.8],[sx,sy]]));
+    ruta14(R.ws,[[casa(R.s)[0],20.9]].concat(PIE_A_SALA,[[-16.4,26.8],[R.tipo==='alt'?-16.3:-16.9,R.tipo==='alt'?24.9:27.3]]));
+    R.dD=0;R.dS=.9;R.lt=0;R.est='aSala';return}
+  case 'aSala':{if(!pierna(62,62))return;const v=nId(R.veh);
+    if(!v){decirPar(D,R.tipo==='alt'?'¿Y la Yenny? Alguien se la llevó…':'¿Quién se llevó la transpaleta?',3);R.est='aCasa';R.lt=0;
+      ruta14(R.wd,PIE_A_SALA.slice().reverse().concat([[casa(R.d)[0],20.9],casa(R.d)]));ruta14(R.ws,PIE_A_SALA.slice().reverse().concat([[casa(R.s)[0],20.9],casa(R.s)]));R.dD=1;R.dS=0;return}
+    quitarVeh(R.veh);D._veh=R.tipo==='alt'?'yenny':'tpe';D._monta=true;D.x=v.x;D.y=v.y;R.wd.dir=v.dir?{x:v.dir.x,y:v.dir.y}:{x:0,y:1};R.alza=0;R.pal=0;
+    if(R.sd>0){ruta14(R.wd,[[v.x/T,26.8]].concat(SALA_A_CRUCE,[[-6.9,32.45]]));ruta14(R.ws,[[S.x/T,26.8]].concat(SALA_A_CRUCE));R.dD=0;R.dS=1.4}
+    else{ruta14(R.wd,[[v.x/T,26.8]].concat(SALA_A_CRUCE));ruta14(R.ws,[[S.x/T,26.8]].concat(SALA_A_CRUCE,[[-6.9,32.45]]));R.dD=1.6;R.dS=0}R.lt=0;R.est='aCruce';
+    decirPar(D,R.tipo==='alt'?'¡Arriba la Yenny!':'¡Transpaleta lista, vámonos!',2.4);return}
+  case 'aCruce':{if(!pierna(vD,vS))return;R.est='elegir';R.t=0;return}
+  case 'elegir':{R.t-=dt;if(R.t>0)return;const ax=elegirPasillo14(R);if(ax==null){R.t=3;return}
+    R.ax=ax;R.ultAx=ax;R.K=keyRack(ax*T);LOCK[R.K]='inv_'+R.tipo;const arriba=R.sd>0;
+    const base=arriba?[30,28,26]:[35,37,39];R.filas=base.map(f=>f+(Math.random()<.5?0:-1*R.sd*0));R.k=0;
+    ruta14(R.wd,[[ax,32.45],[ax,R.filas[0]+.5]]);ruta14(R.ws,[[ax+(arriba?-0.02:0.02),32.45],[ax,R.filas[0]+.5+1.65]]);if(arriba){R.dD=0;R.dS=1.1}else{R.dD=1.3;R.dS=0}R.lt=0;R.est='aFila';return}
+  case 'aFila':{if(!R.wd.ruta.length&&R.ws.ruta.length&&R.dS<=0){const tg=R.ws.ruta[R.ws.ruta.length-1];if((S.y-D.y)*(tg.y-D.y)<0){const sg=S.y<D.y?-1:1;ruta14(R.ws,[[R.ax,D.y/T+sg*1.65]])}}
+    if(!pierna(vD,vS))return;R.est='subir';R.t=0;if(R.tipo==='piso'){R.wd.dir={x:(R.k%2?-1:1),y:0}}return}
+  case 'subir':{if(R.tipo==='alt'){R.alza=Math.min(46,R.alza+dt*24);if(R.alza<46)return}else{R.pal=Math.min(1,R.pal+dt*.9);if(R.pal<1)return}
+    R.est='contar';R.t=6;decirPar(D,(R.tipo==='alt'?CUENTA_ALT:CUENTA_PISO)[Math.floor(Math.random()*5)],2.6);if(cerca2(D.x,D.y,420))SFX.bip();return}
+  case 'contar':{R.t-=dt;if(R.t>2.4&&R.t-dt<=2.4){const C=CHARLA14[R.tipo][Math.floor(Math.random()*CHARLA14[R.tipo].length)];decirPar(S,C[0],2.2);R.cr=C[1]}if(R.t>1.1&&R.t-dt<=1.1&&R.cr){decirPar(D,R.cr,1.8);R.cr=null}
+    if(R.t>0)return;const dif=Math.random()<.2;R.cnt++;if(dif)R.dif++;INV14.hoy.ubis++;INV14.total++;if(dif)INV14.hoy.dif++;else INV14.hoy.ok++;
+    const n=8+Math.floor(Math.random()*12);decirPar(S,dif?'Diferencia: faltan '+(1+Math.floor(Math.random()*3))+'. Se la reporto a la Pame.':'Cuadra: '+n+' cajas. ¡Siguiente!',2.6,dif?'#8a5a00':'#1f5130');
+    if(cerca2(D.x,D.y,420))(dif?SFX.alarma:SFX.moneda)();R.est='bajar';return}
+  case 'bajar':{if(R.tipo==='alt'){R.alza=Math.max(0,R.alza-dt*28);if(R.alza>0)return}else{R.pal=Math.max(0,R.pal-dt*.9);if(R.pal>0)return}
+    R.k++;if(R.k<R.filas.length){const f=R.filas[R.k];const hondo=R.sd>0?-1:1,sH=(S.y-D.y)*hondo>0;ruta14(R.wd,[[R.ax,f+.5]]);ruta14(R.ws,[[R.ax,f+.5+(sH?hondo:-hondo)*1.65]]);if(sH){R.dD=.8;R.dS=0}else{R.dD=0;R.dS=.6}R.lt=0;R.est='aFila';R.wd.dir={x:0,y:-R.sd};return}
+    // salir: la operaria a pie va adelante hasta la sala de carga y la máquina la sigue
+    {const c=R.tipo==='alt'?INV14.yCasa:INV14.tCasa;
+    ruta14(R.ws,[[R.ax,32.45]].concat(SALA_A_CRUCE.slice(1).reverse(),[[-16.4,26.8],[R.tipo==='alt'?-16.3:-16.9,R.tipo==='alt'?24.9:27.3]]));
+    ruta14(R.wd,[[R.ax,32.45]].concat(SALA_A_CRUCE.slice().reverse(),[[c.x/T,26.8],[c.x/T,c.y/T]]));if(Math.abs(S.y-32.45*T)<Math.abs(D.y-32.45*T)){R.dD=1.6;R.dS=0}else{R.dD=0;R.dS=1.6}R.lt=0;R.est='salir';return}}
+  case 'salir':{if(R.K&&LOCK[R.K]===('inv_'+R.tipo)&&D.y>31.6*T&&D.y<33.3*T&&Math.abs(D.x-R.ax*T)>40){delete LOCK[R.K];R.K=null;R.ax=null}
+    if(!pierna(vD,vS))return;if(R.K&&LOCK[R.K]===('inv_'+R.tipo))delete LOCK[R.K];R.K=null;R.ax=null;R.est='aCarga';return}
+  case 'aCarga':{// se baja y la deja cargando
+    const c=R.tipo==='alt'?INV14.yCasa:INV14.tCasa;D._veh=null;D._monta=false;devolverVeh(R.veh);const v=nId(R.veh);v.x=c.x;v.y=c.y;if(v.tpe14)v.dir={x:-1,y:0};
+    D.x=c.x/1;D.y=c.y+(R.tipo==='alt'?36:-30);if(R.tipo==='piso')D.y=c.y-30;
+    decirPar(S,R.tipo==='alt'?'Ronda lista. ¡A cargar la Yenny!':'Transpaleta enchufada. ¡Vamos a cuadrar con la Pame!',2.6);
+    const rp=REPORTE14[R.tipo];ruta14(R.wd,[[D.x/T,26.8]].concat(PIE_A_SALA.slice().reverse(),[[rp[0][0],20.9],rp[0]]));ruta14(R.ws,[[S.x/T,26.8]].concat(PIE_A_SALA.slice().reverse(),[[rp[1][0],20.9],rp[1]]));
+    R.dD=.8;R.dS=0;R.lt=0;R.est='aCasa';return}
+  case 'aCasa':{if(!pierna(62,62))return;if(R.vuelta){R.vuelta=false;R.est='casa';R.t=30+Math.random()*25;R.wd.dir={x:0,y:1};R.ws.dir={x:0,y:1};return}
+    R.est='reporte';R.bt=0;return}
+  case 'reporte':{const pm=nId('invPame');if(R.bt===0&&PAME14.est!=='casa'&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
+    if(at(.01))decirPar(D,'Pame, pasillo '+(R.ultAx?pasL(R.ultAx):'listo')+': '+R.cnt+' ubicaciones'+(R.dif?', '+R.dif+(R.dif>1?' con diferencia.':' con diferencia.'):', todo cuadra.'),2.6);
+    if(at(2.5))decirPar(pm,R.dif?pick14(['Ya, las marco para recuento. ¡Buena pillada, chiquillas!','Diferencia anotada. El administrativo va a estar feliz… o no.']):pick14(['¡Bacán! Se lo paso al administrativo para su gráfico.','¡Así me gusta! Vayan por un café.','Impecable. Descansen un rato y salimos de nuevo.']),2.6,'#6b3fa0');
+    if(at(4.8))decirPar(S,pick14(['¡Gracias, jefa!','Voy por mi café.','A la próxima contamos más rápido.']),1.8);
+    if(R.bt<6)return;if(R.cnt){const a=nId('invAdm');if(a)decirPar(a,'¡Recibí el conteo del pasillo '+(R.ultAx?pasL(R.ultAx):'')+'! Actualizo el gráfico.',2.6,'#1e3a8a')}
+    ruta14(R.wd,[casa(R.d)]);ruta14(R.ws,[casa(R.s)]);R.dD=0;R.dS=.3;R.lt=0;R.vuelta=true;R.est='aCasa';return}}}
+// ---------- misión del jugador: ronda de apoyo ----------
+function mkUbi14(ax,fila,i,tipo){const q=Math.floor(Math.random()*PRODUCTOS.length);let oq;do oq=Math.floor(Math.random()*PRODUCTOS.length);while(oq===q);
+  const sistema=8+Math.floor(Math.random()*9);const r=Math.random();const fisico=r<.2?sistema-1-Math.floor(Math.random()*2):sistema;const otros=Math.floor(Math.random()*3);
+  const tot=Math.min(20,fisico+otros),alt=[0,0,0,0,0];for(let k=0;k<tot;k++){let col;do col=Math.floor(Math.random()*5);while(alt[col]>=4);alt[col]++}
+  const pos=[];for(let cx=0;cx<5;cx++)for(let rr2=0;rr2<alt[cx];rr2++)pos.push([cx,rr2]);const marca=pos.map((p,k)=>k<tot-otros?'si':'otro');for(let a=marca.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[marca[a],marca[b]]=[marca[b],marca[a]]}
+  return {id:i+1,x:ax,y:fila,cod:pasL(ax)+'-'+String(fila).padStart(2,'0')+'-'+(tipo==='alt'?'04':'01'),q,oq,sistema,fisico:marca.filter(m=>m==='si').length,lay:pos.map((p,k)=>({c:p[0],r:p[1],t:marca[k]})),est:'pend'}}
+function crearQ14(tipo){let ax=elegirPasillo14({ax:null});if(ax==null)ax=PASILLOS_X[Math.floor(Math.random()*PASILLOS_X.length)];
+  const arriba=Math.random()<.5,fs=arriba?[26,28,30]:[35,37,39];Q14.estado='activa';Q14.tipo=tipo;Q14.ax=ax;Q14.ubis=fs.map((f,i)=>mkUbi14(ax,f,i,tipo));
+  AVISO={s:(tipo==='alt'?'Conteo en altura':'Conteo en piso')+' · pasillo '+pasL(ax),sub:tipo==='alt'?'Busca la Yenny de inventario en la sala de carga':'Busca la transpaleta eléctrica en la sala de carga',t:4,c:'#3fb950'};guardar()}
+const ubiCerca14=()=>Q14.estado!=='activa'?null:Q14.ubis.find(u=>u.est==='pend'&&Math.abs(P.x-u.x*T)<26&&Math.abs(P.y-(u.y+.5)*T)<24);
+function opcion14(){
+  const enVeh=P.yenny||P.tpe;
+  if(enVeh){const u=ubiCerca14();
+    if(P.alza>0||P.pal>0)return {t:'',info:P.yenny?'Plataforma arriba: espera que baje':'Pallet afuera: espera que entre',f:()=>{}};
+    if(u&&Q14.tipo==='alt'&&P.yenny)return {t:'subir la plataforma y contar '+u.cod,f:()=>{P.subir=u;SFX.alarma()}};
+    if(u&&Q14.tipo==='piso'&&P.tpe)return {t:'sacar el pallet y contar '+u.cod,f:()=>{P.subir=u;SFX.caja()}};
+    if(u)return {t:'',info:Q14.tipo==='alt'?'Esta ubicación está arriba: necesitas la Yenny':'Para sacar este pallet necesitas la transpaleta eléctrica',f:()=>{}};
+    if(enSalaBat())return {t:'estacionar y bajarte '+(P.yenny?'de la Yenny':'de la transpaleta'),f:()=>bajarJ14()};
+    return {t:'',info:(P.yenny?'Yenny de inventario':'Transpaleta eléctrica')+': estaciónala en la sala de carga para bajarte',f:()=>{}}}
+  if(P.grua||P.transp||P.carga||P.tcajas)return null;
+  const u=ubiCerca14();if(u)return {t:'',info:Q14.tipo==='alt'?'Para contar en altura necesitas la Yenny de inventario (sala de carga)':'Para contar en piso necesitas la transpaleta eléctrica (sala de carga)',f:()=>{}};
+  for(const id of ['yennyInv','tpeInv']){const v=nId(id);if(v&&Math.hypot(v.x-P.x,v.y-P.y)<44)return {t:id==='yennyInv'?'subirte a la Yenny de inventario':'subirte a la transpaleta eléctrica',f:()=>{quitarVeh(id);if(id==='yennyInv')P.yenny=true;else P.tpe=true;P.alza=0;P.pal=0;P.x=v.x;P.y=v.y;if(v.dir)P.face={x:v.dir.x,y:v.dir.y};SFX.bip();diario('veh14')}}}
+  return null}
+function bajarJ14(){const id=P.yenny?'yennyInv':'tpeInv',c=P.yenny?INV14.yCasa:INV14.tCasa;
+  if(NPCS.some(n=>Math.hypot(n.x-c.x,n.y-c.y)<radioDe(n)+16)){txt.push({x:P.x,y:P.y-40,s:'Su lugar de carga está ocupado',c:'#e5484d',t:1.2});return}
+  const sp=id==='yennyInv'?[[0,36],[30,26],[-30,26],[0,-40]]:[[0,-30],[-30,-26],[30,-26],[-44,0]];
+  for(const [ox,oy] of sp){const x=c.x+ox,y=c.y+oy;if(libre(x,y,P.r)&&!NPCS.some(n=>Math.hypot(n.x-x,n.y-y)<radioDe(n)+12)){P.yenny=false;P.tpe=false;P.alza=0;P.pal=0;devolverVeh(id);P.x=x;P.y=y;SFX.caja();txt.push({x:c.x,y:c.y-40,s:'Cargando',c:'#7ac943',t:1.2});guardar();return}}
+  txt.push({x:P.x,y:P.y-40,s:'No hay espacio para bajarte aquí',c:'#e5484d',t:1.2})}
+function abrirConteo14(u){MJ={tipo:'conteo14',u,n:0,res:null,msg:'',t:0};SFX.bip()}
+function confirmar14(){const M=MJ,u=M.u;if(M.n!==u.fisico){M.res='mal';M.msg=(Q14.tipo==='alt'?'Fer':'Coni')+' recuenta desde abajo y no le da '+M.n+'. Cuenta de nuevo, solo las cajas con esta etiqueta.';SFX.daño();return}
+  u.est='ok';INV14.hoy.ubis++;INV14.total++;diario('conteo');
+  if(u.fisico===u.sistema){INV14.hoy.ok++;M.res='ok';M.msg='¡Cuadra con el sistema! '+u.fisico+' cajas.';premio(4,4,'Cuadra','#3fb950')}
+  else{INV14.hoy.dif++;M.res='dif';M.msg='Diferencia: el sistema dice '+u.sistema+' y hay '+u.fisico+'. La Pame la deja reportada para el administrativo.';SFX.alarma();premio(6,5,'Diferencia encontrada','#f5b72e')}
+  if(Q14.ubis.every(x=>x.est==='ok')){Q14.estado='lista';AVISO={s:'Ronda de conteo lista',sub:'Estaciona la máquina en la sala de carga y vuelve con la Pame',t:4,c:'#3fb950'}}guardar()}
+function mjKey14(k){const M=MJ;if(!M)return false;
+  if(M.tipo==='conteo14'){if(k==='escape'){cerrarMJ();return true}
+    if(M.res){if(k==='e'||k==='enter'||k===' '){if(M.res==='mal'){M.res=null;M.msg=''}else cerrarMJ()}return true}
+    if(k==='arrowright'||k==='d'||k==='arrowup'||k==='w'||k==='+'){M.n=Math.min(25,M.n+1);SFX.bip()}
+    else if(k==='arrowleft'||k==='a'||k==='arrowdown'||k==='s'||k==='-'){M.n=Math.max(0,M.n-1);SFX.bip()}
+    else if(k==='e'||k==='enter'||k===' ')confirmar14();return true}
+  if(M.tipo==='menu14'){if(k==='1'||k==='2'){cerrarMJ();crearQ14(k==='1'?'alt':'piso');decir('Pame (inventario)',k==='1'?['¡Bacán! Te tocan 3 ubicaciones en altura del pasillo '+pasL(Q14.ax)+'.','La Yenny de inventario está en la sala de carga, al lado del despacho. Arriba no se corre, ¿ya?']:['¡Ya po! Te tocan 3 ubicaciones en piso del pasillo '+pasL(Q14.ax)+'.','La transpaleta eléctrica está en la sala de carga. Sacas el pallet, cuentas y lo guardas derechito.'])}
+    else if(k==='escape'||k==='3'){cerrarMJ()}return true}
+  if(M.tipo==='kpi14'){if(k==='escape'||k==='e'||k==='enter'||k===' ')cerrarMJ();return true}
+  return false}
+function drawMJ14(M){
+  if(M.tipo==='conteo14'){drawConteo(M);ctx.fillStyle='#151a23';ctx.fillRect(10,10,640,48);ctx.textAlign='left';ctx.font='bold 18px system-ui';ctx.fillStyle='#3fb950';
+    ctx.fillText((Q14.tipo==='alt'?'Conteo en altura':'Conteo en piso')+' · ubicación '+M.u.cod,20,32);ctx.font='12px system-ui';ctx.fillStyle='#8d99ab';
+    ctx.fillText('Pasillo '+pasL(Q14.ax)+' · '+(Q14.tipo==='alt'?'nivel 4, desde la Yenny':'nivel 1, pallet afuera con la transpaleta')+' · ubicación '+M.u.id+' de '+Q14.ubis.length,20,50);return true}
+  if(M.tipo==='menu14'){ctx.textAlign='left';ctx.fillStyle='#3fb950';ctx.font='bold 20px system-ui';ctx.fillText('Ronda de conteo con la Pame',24,40);ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Elige dónde quieres contar. Son 3 ubicaciones del mismo pasillo.',24,62);
+    const op=[['Conteo en altura','Sube a la Yenny de inventario y cuenta el nivel 4.','La Yenny se carga en la sala de carga, junto al despacho.','#f59e0b'],['Conteo en piso','Usa la transpaleta eléctrica para sacar el pallet y contarlo.','Es rápida: anda casi al doble que caminando.','#2f9e5b']];
+    op.forEach((o,i)=>{const y=84+i*130;ctx.textAlign='left';ctx.fillStyle='#1a202b';rr(24,y,612,116,10);ctx.fill();ctx.fillStyle=o[3];rr(24,y,8,116,4);ctx.fill();
+      ctx.fillStyle='#e9eef5';ctx.font='bold 17px system-ui';ctx.fillText((i+1)+'. '+o[0],46,y+30);ctx.font='13px system-ui';ctx.fillStyle='#c9d1dc';ctx.fillText(o[1],46,y+56);ctx.fillStyle='#8d99ab';ctx.fillText(o[2],46,y+78);
+      boton(486,y+70,136,34,'Elegir ('+(i+1)+')',o[3],String(i+1))});
+    boton(24,394,140,34,'Ahora no (Esc)','#2a3140','escape');return true}
+  if(M.tipo==='kpi14'){drawKpi14(M);return true}
+  return false}
+function drawKpi14(M){ctx.textAlign='left';ctx.fillStyle='#5fb3ff';ctx.font='bold 20px system-ui';ctx.fillText('Panel de KPI · Administrativo de inventario',24,38);
+  ctx.fillStyle='#8d99ab';ctx.font='13px system-ui';ctx.fillText('Día '+RELOJ.dia+' · actualizado a las '+String(Math.floor(RELOJ.min/60)%24).padStart(2,'0')+':'+String(Math.floor(RELOJ.min%60)).padStart(2,'0'),24,58);
+  // gráfico de pallets por hora
+  const X=24,Y=78,Wg=360,Hg=230;ctx.fillStyle='#1a202b';rr(X,Y,Wg,Hg+56,10);ctx.fill();ctx.fillStyle='#e9eef5';ctx.font='bold 13px system-ui';ctx.fillText('Pallets almacenados por hora',X+14,Y+22);
+  const ph=porHora(),mx=Math.max(KPI.meta+1,...ph.map(h=>h.n)),bx=X+30,by=Y+Hg+8,bh=Hg-50,bw=36;
+  ctx.strokeStyle='#2a3140';ctx.lineWidth=1;for(let k=0;k<=mx;k++){const y=by-k/mx*bh;ctx.beginPath();ctx.moveTo(bx-6,y);ctx.lineTo(bx+8*bw+8,y);ctx.stroke();if(k%Math.max(1,Math.ceil(mx/5))===0){ctx.fillStyle='#8d99ab';ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillText(String(k),bx-9,y+3);ctx.textAlign='left'}}
+  ph.forEach((h,i)=>{const v=h.n/mx*bh;ctx.fillStyle=h.n>=KPI.meta?'#3fb950':h.act?'#5fb3ff':'#f5b72e';rr(bx+i*bw+5,by-v,bw-10,Math.max(1,v),3);ctx.fill();ctx.fillStyle='#8d99ab';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(String(h.h).padStart(2,'0')+'h',bx+i*bw+bw/2,by+14);ctx.textAlign='left'});
+  const ym=by-KPI.meta/mx*bh;ctx.strokeStyle='#ff7b72';ctx.setLineDash&&ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(bx-6,ym);ctx.lineTo(bx+8*bw+8,ym);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);ctx.fillStyle='#ff7b72';ctx.font='bold 10px system-ui';ctx.fillText('meta '+KPI.meta,bx+8*bw-30,ym-4);
+  // tarjetas
+  const H=INV14.hoy,prec=H.ubis?Math.round(H.ok/H.ubis*100):100;
+  const cards=[['Ritmo ahora',ritmo()+' pallets/h',ritmo()>=KPI.meta?'#3fb950':'#f5b72e'],['Almacenados',String(CICLO.almacenados),'#5fb3ff'],['Ubicaciones contadas hoy',String(H.ubis)+(H.dif?' · '+H.dif+' con diferencia':''),'#3fb950'],['Exactitud de inventario',prec+'%',prec>=90?'#3fb950':prec>=75?'#f5b72e':'#ff7b72'],['Cajas corregidas en VAS',String(VASJ.hoy),'#b48cff']];
+  cards.forEach((c,i)=>{const y=78+i*58;ctx.fillStyle='#1a202b';rr(400,y,236,50,10);ctx.fill();ctx.fillStyle=c[2];rr(400,y,6,50,3);ctx.fill();ctx.fillStyle='#8d99ab';ctx.font='12px system-ui';ctx.fillText(c[0],416,y+19);ctx.fillStyle='#e9eef5';ctx.font='bold 17px system-ui';ctx.fillText(c[1],416,y+41)});
+  boton(496,394,140,34,'Cerrar (E)','#f5b72e','e')}
+// ---------- diálogos ----------
+const pick14=a=>a[Math.floor(Math.random()*a.length)];
+function lineas14(n){const R=PAR14.alt.d===n.id||PAR14.alt.s===n.id?PAR14.alt:PAR14.piso.d===n.id||PAR14.piso.s===n.id?PAR14.piso:null;const fuera=R&&R.est!=='casa';
+  if(n.id==='invPame'){
+    if(Q14.estado==='lista')return {l:['¡Ronda impecable! Tres ubicaciones contadas a ciegas.','Se la paso al administrativo para su gráfico. Toma: 30 monedas.'],fin:()=>{Q14.estado='nada';Q14.rondas++;Q14.espera=90;P.coins+=30;ganarXP(30);SFX.nivel();Q14.ubis=[];Q14.ax=null;guardar()}};
+    if(Q14.estado==='activa')return {l:['Te faltan '+Q14.ubis.filter(u=>u.est!=='ok').length+' ubicaciones del pasillo '+pasL(Q14.ax)+'.',Q14.tipo==='alt'?'La Yenny de inventario está en la sala de carga, al lado del despacho.':'La transpaleta eléctrica está en la sala de carga, al lado del despacho.']};
+    if(Q14.espera>0)return {l:[pick14(['Las chiquillas van volando hoy. El administrativo ya me pidió el informe, obvio.','Si ves a la Dani arriba de la Yenny, no le hables, que pierde la cuenta.','Hoy vine de jeans porque me tocó reunión con proveedores. Igual tengo el chaleco en la mochila.','Mi regla: conteo ciego. Si miras el sistema, te mientes a ti mismo.'])]};
+    return {l:['¡Hola! Soy la Pame, supervisora de inventario.','Javi y Coni cuentan en piso con la transpaleta eléctrica, y Dani y Fer cuentan en altura con la Yenny. ¿Me ayudas con una ronda?'],fin:()=>{MJ={tipo:'menu14',t:0};SFX.bip()}}}
+  if(n.id==='invJavi')return {l:[fuera?pick14(['¡Voy apurada! La transpaleta eléctrica anda que vuela.','No me distraigas, que la Coni está contando.']):pick14(['La transpaleta eléctrica es mi Fórmula 1. Si la sacas, la dejas cargando, ¿ya?','Yo manejo y la Coni cuenta. Equipo perfecto.','¿Sabías que la transpaleta tiene bocina? No la uso… mucho.'])]};
+  if(n.id==='invConi')return {l:[fuera?pick14(['…11, 12, 13. Shh, que pierdo la cuenta.','Conteo ciego: no miro el sistema hasta el final.']):pick14(['Cuento las cajas y después las cuento de nuevo. Por si acaso.','Mis lentes son morados porque los negros se perdían en el rack.','Una etiqueta chueca me arruina el día. Literal.'])]};
+  if(n.id==='invDani')return {l:[fuera?pick14(['¡Desde arriba se ve toda la bodega! Hasta la calva del jefe.','Estoy arriba de la Yenny, no me muevas el pasillo.']):pick14(['Me gusta contar en altura. Allá arriba nadie me pregunta nada.','Mis trenzas tienen colets verdes, para combinar con el uniforme.','La Yenny del técnico es la otra. La nuestra es la que tiene la cinta verde.'])]};
+  if(n.id==='invFer')return {l:[fuera?pick14(['Yo me quedo abajo vigilando: nadie pasa cuando la Yenny está arriba.','Anotado en la tablet. Siguiente ubicación.']):pick14(['Soy la vigía del equipo. Con la tablet y el cintillo amarillo no me pierdo nunca.','Cuando contamos en altura cerramos el pasillo con conos. Las grúas tienen que dar la vuelta.','¿Mis rizos? Pura humedad de bodega.'])]};
+  if(n.id==='invAdm'){const ph=porHora(),act=ph[ph.length-1].n,H=INV14.hoy,prec=H.ubis?Math.round(H.ok/H.ubis*100):100;
+    return {l:['Hola. Estoy actualizando los KPI. Dame un segundo que termino este gráfico.',
+      'Ritmo: '+ritmo()+' pallets por hora, la meta es '+KPI.meta+'. '+(ritmo()>=KPI.meta?'Vamos bien.':'Hay que apurar el ciclo de andenes.'),
+      'Inventario: '+H.ubis+' ubicaciones contadas hoy, exactitud del '+prec+'%. '+pick14(['Hice un gráfico de cuántos cafés se toma el jefe por turno. Va al alza.','Este tatuaje es un gráfico de barras. Mentira. O no.','Si algo no se mide, no existe. Eso dice mi polera… la que no traje hoy.'])],fin:()=>{MJ={tipo:'kpi14',t:0};SFX.bip()}}}
+  if(n.id==='yennyInv')return {l:['Yenny de inventario: alza hombres para contar en altura.','Tiene una cinta verde y un papel pegado: "Pasillo cerrado con conos antes de subir. Firma: Fer".']};
+  if(n.id==='tpeInv')return {l:['Transpaleta eléctrica de inventario. Se maneja parada en la plataforma.','Un papel dice: "Se devuelve enchufada. Gracias. Javi".']};
+  if(n.id==='yenny')return {l:['Yenny del técnico: la usa para cambiar los focos del techo.','Tiene un papel pegado: "NO TOCAR. Y menos tú, gordo."']};
+  return null}
+// ---------- dibujo ----------
+function drawTPE(x,y,d,pal,lb){const a=Math.atan2(d.y,d.x);ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,10,24,9,0,0,6.29);ctx.fill();ctx.rotate(a);
+  ctx.fillStyle='#3a3f47';ctx.fillRect(4,-9,28,5);ctx.fillRect(4,4,28,5);ctx.fillStyle='#1b1b1b';ctx.fillRect(30,-9,3,5);ctx.fillRect(30,4,3,5);
+  if(pal>0){const o=4+pal*8;ctx.fillStyle='#9c7442';ctx.fillRect(o,-12,26,24);ctx.fillStyle='#6e4f2c';for(let k=0;k<3;k++)ctx.fillRect(o,-10+k*9,26,2);
+    ctx.fillStyle='#b8894f';for(const [bx,by] of [[2,-10],[13,-10],[2,1],[13,1]])ctx.fillRect(o+bx,by,10,9);ctx.fillStyle='#e8e2d0';ctx.fillRect(o+6,-10,1,20)}
+  ctx.fillStyle='#f2c230';ctx.fillRect(-12,-12,17,24);ctx.fillStyle='#16161e';for(let k=0;k<4;k++)ctx.fillRect(-12+k*5,-12,2.5,3),ctx.fillRect(-12+k*5,9,2.5,3);
+  ctx.fillStyle='#2b2f36';ctx.fillRect(-7,-6,8,12);ctx.fillStyle='#3fb950';ctx.fillRect(-5,-4,4,3);ctx.fillStyle='#e9eef5';ctx.fillRect(-5,1,4,2);
+  ctx.fillStyle='#5b6470';ctx.fillRect(-25,-10,13,20);ctx.fillStyle='#454c55';for(let k=0;k<4;k++)ctx.fillRect(-24,-8+k*5,11,1.5);
+  ctx.fillStyle='#16161e';ctx.fillRect(-14,-3,4,6);ctx.fillStyle='#e5484d';ctx.fillRect(-13,-6,2,3);ctx.restore();if(lb)lbl14(lb,x,y-26,'#ffd166')}
+function riderPos(n,d){return {x:n.x-d.x*18,y:n.y-d.y*18}}
+function drawNPC14(n){
+  if(n.yenny){drawYenny(n.x,n.y,0,'base');drawYenny(n.x,n.y,0,'frente');if(n.veh14){ctx.fillStyle='#3fb950';ctx.fillRect(n.x-17,n.y+2,34,2)}ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillStyle=n.veh14?'#b6f28a':'#fff';ctx.fillText(n.id==='yenny'?'Yenny técnico':'Yenny inventario',n.x,n.y-(n.veh14?30:40));return true}
+  if(n.tpe14){drawTPE(n.x,n.y,n.dir||{x:-1,y:0},0,'Transpaleta eléctrica');return true}
+  if(n._veh==='yenny'){const R=PAR14.alt,h=R.alza;drawYenny(n.x,n.y,h,'base');pixelArt(aniDe(n,SPRITES[n.dibujo]),n.x,n.y-h-6);drawYenny(n.x,n.y,h,'frente');ctx.fillStyle='#3fb950';ctx.fillRect(n.x-17,n.y+2,34,2);lbl14(n.nombre,n.x,n.y-h-50);return true}
+  if(n._veh==='tpe'){const R=PAR14.piso,d=(R.wd&&R.wd.dir)||{x:0,y:1};const m=Math.hypot(d.x,d.y)||1,dd={x:d.x/m,y:d.y/m};const veh=()=>drawTPE(n.x+dd.x*18,n.y+dd.y*18,dd,R.pal);
+    if(dd.y<=.3)veh();pixelArt(aniDe(n,SPRITES[n.dibujo]),n.x,n.y-4);if(dd.y>.3)veh();lbl14(n.nombre,n.x,n.y-42);return true}
+  return false}
+function ents14(){const L=[];
+  if(P.yenny)L.push({y:P.y,d:()=>{ctx.globalAlpha=P.inv>0&&Math.floor(P.inv*20)%2?.5:1;drawYenny(P.x,P.y,P.alza,'base');persona(P.x,P.y-P.alza-10,ropaJugador(),{x:0,y:1},0);drawYenny(P.x,P.y,P.alza,'frente');ctx.fillStyle='#3fb950';ctx.fillRect(P.x-17,P.y+2,34,2);ctx.globalAlpha=1}});
+  if(P.tpe)L.push({y:P.y,d:()=>{const d=P.face;const veh=()=>drawTPE(P.x+d.x*18,P.y+d.y*18,d,P.pal);if(d.y<=.3)veh();persona(P.x,P.y-4,ropaJugador(),{x:0,y:1},0);if(d.y>.3)veh()}});
+  return L}
+function conos14(ax,yA,yB){const x=ax*T;for(const y of [yA,yB]){for(const dx of [-22,22]){ctx.fillStyle='#ff8c1a';ctx.beginPath();ctx.moveTo(x+dx-6,y+6);ctx.lineTo(x+dx+6,y+6);ctx.lineTo(x+dx,y-10);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+dx-3,y-3,6,2)}
+    ctx.strokeStyle='rgba(255,140,26,.85)';ctx.lineWidth=2;ctx.setLineDash&&ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x-22,y-2);ctx.lineTo(x+22,y-2);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([])}
+  ctx.fillStyle='rgba(22,22,30,.75)';ctx.fillRect(x-36,yA-26,72,13);lbl14('INVENTARIO',x,yA-16,'#ffd166')}
+function drawMundo14(){
+  // lugares de carga en la sala
+  const spot=(c,w,h,t)=>{ctx.strokeStyle='rgba(122,201,67,.7)';ctx.lineWidth=2;ctx.setLineDash&&ctx.setLineDash([6,4]);ctx.strokeRect(c.x-w/2,c.y-h/2,w,h);ctx.setLineDash&&ctx.setLineDash([]);ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(182,242,138,.8)';ctx.fillText(t,c.x,c.y+h/2-3)};
+  spot(YENNY_CASA,52,54,'YENNY TÉC.');spot(INV14.yCasa,52,54,'YENNY INV.');spot(INV14.tCasa,64,38,'TRANSP. ELÉC.');
+  for(const [c,id,top] of [[YENNY_CASA,'yenny',true],[INV14.yCasa,'yennyInv',true],[INV14.tCasa,'tpeInv',false]]){const cx=c.x,cy=top?21.05*T:28.82*T;ctx.fillStyle='#3a4250';rr(cx-9,cy-(top?0:6),18,8,2);ctx.fill();
+    const v=nId(id);const ok=v&&Math.hypot(v.x-c.x,v.y-c.y)<6;ctx.fillStyle=ok?'#7ac943':'#58616e';ctx.fillRect(cx-6,cy+(top?2:-4),12,3);
+    if(ok){ctx.strokeStyle='#16161e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy+(top?8:-6));ctx.quadraticCurveTo(cx+10,(cy+v.y)/2,v.x+(top?6:12),v.y+(top?-6:-2));ctx.stroke()}}
+  // pasillos cerrados por el equipo
+  for(const R of [PAR14.alt,PAR14.piso])if(R.ax!=null&&R.K){const up=R.sd>0;conos14(R.ax,up?23.7*T:33.9*T,up?32.1*T:42.3*T)}
+  // ubicaciones de la misión del jugador
+  if(Q14.estado==='activa')for(const u of Q14.ubis){if(u.est==='ok')continue;const x=u.x*T,y=(u.y+.5)*T,b=.5+.5*Math.sin(tiempo*5);
+    ctx.strokeStyle='rgba(63,185,80,'+(.5+.5*b)+')';ctx.lineWidth=3;ctx.strokeRect(x-26,y-14,52,28);ctx.fillStyle='#3fb950';rr(x-12,y-34,24,14,4);ctx.fill();lbl14(String(u.id),x,y-23,'#0d1a10');
+    lbl14(Q14.tipo==='alt'?'▲ nivel 4':'nivel 1',x,y+24,'#b6f28a')}
+  // puesto del administrativo: pantalla con gráfico que se mueve
+  const mx=3.5*T-14,my=17*T+3;ctx.fillStyle='#16161e';ctx.fillRect(mx,my,28,17);ctx.fillStyle='#0f2233';ctx.fillRect(mx+2,my+2,24,13);
+  for(let k=0;k<5;k++){const h=3+Math.abs(Math.sin(tiempo*.7+k*1.3))*9;ctx.fillStyle=k===4?'#5fb3ff':'#3fb950';ctx.fillRect(mx+4+k*4.4,my+14-h,3,h)}
+  ctx.strokeStyle='#ff7b72';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mx+3,my+8);ctx.lineTo(mx+25,my+8);ctx.stroke()}
+function obj14(){if(Q14.estado==='lista'){if(P.yenny||P.tpe)return {x:-16*T,y:25*T,n:'Sala de carga'};const n=nId('invPame');return n?{x:n.x,y:n.y,n:'Pame (inventario)'}:null}
+  if(Q14.estado!=='activa')return null;
+  if(Q14.tipo==='alt'&&!P.yenny){const v=nId('yennyInv');if(v)return {x:v.x,y:v.y,n:'Yenny de inventario'}}
+  if(Q14.tipo==='piso'&&!P.tpe){const v=nId('tpeInv');if(v)return {x:v.x,y:v.y,n:'Transpaleta eléctrica'}}
+  const L=Q14.ubis.filter(u=>u.est!=='ok').sort((a,b)=>Math.hypot(a.x*T-P.x,a.y*T-P.y)-Math.hypot(b.x*T-P.x,b.y*T-P.y));return L.length?{x:L[0].x*T,y:(L[0].y+.5)*T,n:'Ubicación '+L[0].cod}:null}
+function texto14(){if(Q14.estado==='activa'){const ok=Q14.ubis.filter(u=>u.est==='ok').length;return (Q14.tipo==='alt'?'Conteo en altura':'Conteo en piso')+' · pasillo '+pasL(Q14.ax)+': '+ok+'/'+Q14.ubis.length+' ubicaciones. '+(Q14.tipo==='alt'?(P.yenny?'Ponte bajo la marca verde y sube la plataforma.':'Toma la Yenny de inventario en la sala de carga.'):(P.tpe?'Ponte frente a la marca verde y saca el pallet.':'Toma la transpaleta eléctrica en la sala de carga.'))}
+  if(Q14.estado==='lista')return 'Ronda lista: estaciona la máquina en la sala de carga y vuelve con la Pame.';return ''}
+// ---------- actualización ----------
+function updRama14(dt){if(INV14.dia!==RELOJ.dia){INV14.dia=RELOJ.dia;INV14.hoy={ubis:0,ok:0,dif:0}}
+  if(Q14.espera>0)Q14.espera-=dt;
+  // plataforma o pallet del jugador
+  if(P.yenny||P.tpe){const abierto=MJ&&MJ.tipo==='conteo14';
+    if(P.subir){if(P.yenny){P.alza=Math.min(46,(P.alza||0)+dt*26);if(P.alza>=46){abrirConteo14(P.subir);P.subir=false}}else{P.pal=Math.min(1,(P.pal||0)+dt*1.2);if(P.pal>=1){abrirConteo14(P.subir);P.subir=false}}}
+    else if(!abierto){if(P.alza>0)P.alza=Math.max(0,P.alza-dt*30);if(P.pal>0)P.pal=Math.max(0,P.pal-dt*1.2)}}
+  if(simPausa())return;
+  for(const k in PAR14)updPar(PAR14[k],dt);updPame14(dt);
+  INV14.saludoT=(INV14.saludoT||0)-dt;if(INV14.saludoT<=0&&!dialog&&!P.yenny&&!P.tpe){const libreN=n=>n.id==='invPame'?PAME14.est==='casa'&&![PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'):[PAR14.alt,PAR14.piso].some(R=>(R.d===n.id||R.s===n.id)&&R.est==='casa');const n=['invPame','invJavi','invConi','invDani','invFer'].map(nId).find(n=>n&&libreN(n)&&Math.hypot(n.x-P.x,n.y-P.y)<70);if(n){INV14.saludoT=30;decirPar(n,pick14(SALUDO14),2.6,n.id==='invPame'?'#6b3fa0':'#1f5130')}}
+  // charla del equipo en casa y del administrativo
+  INV14.charlaT-=dt;if(INV14.charlaT<=0){INV14.charlaT=28+Math.random()*30;const enCasa=['invJavi','invConi','invDani','invFer'].map(nId).filter(n=>n&&Math.hypot(n.x-CASA14[n.id][0]*T,n.y-CASA14[n.id][1]*T)<8);
+    if(enCasa.length){const n=pick14(enCasa);decirPar(n,pick14(['¿Quién se comió mi yogur del refri?','Pame, ¿mañana contamos mermas?','La Yenny del técnico suena como licuadora.','Hoy cuadró todo. Sospechoso.','¿Alguien tiene un lápiz que funcione?','Me duelen los pies de tanto contar.']),2.6)}}
+  INV14.admT-=dt;if(INV14.admT<=0){INV14.admT=35+Math.random()*35;const a=nId('invAdm');if(a)decirPar(a,pick14(['Actualizando el gráfico de pallets por hora…','Ritmo: '+ritmo()+' pallets/h. Meta: '+KPI.meta+'.','Exactitud de inventario: '+(INV14.hoy.ubis?Math.round(INV14.hoy.ok/INV14.hoy.ubis*100):100)+'%.','Otra planilla más. Amo las planillas.']),2.8,'#1e3a8a')}}
+// la Pame sale a revisar a las parejas mientras cuentan
+const PAME14={est:'casa',t:70,w:null,R:null,bt:0,lt:0};
+const VISITA14=[['¿Cómo va, chiquillas?','¡Vamos en la segunda, jefa!'],['¿Todo cuadrando?','Casi todo. Una caja anda rebelde.'],['Recuerden el chaleco y el pasillo cerrado.','¡Siempre, jefa!'],['Les traje ánimo. El café viene después.','¡Con eso nos conformamos!']];
+function updPame14(dt){const pm=nId('invPame');if(!pm)return;const M=PAME14;if(!M.w)M.w=nw14(pm);M.w.n=pm;const H=CASA14.invPame;
+  const mover=v=>{M.lt+=dt;const ox=pm.x,oy=pm.y;const r=caminar(M.w,dt,v);if(!libre(pm.x,pm.y,5)&&libre(ox,oy,5)){pm.x=ox;pm.y=oy;M.w.rev=(M.w.rev||0)+dt;if(M.w.rev>1.2&&M.w.ruta[0]){pm.x=M.w.ruta[0].x;pm.y=M.w.ruta[0].y;M.w.ruta.shift();M.w.rev=0}}else M.w.rev=0;
+    if(Math.hypot(pm.x-(M.w.qx??pm.x),pm.y-(M.w.qy??pm.y))<.5)M.w.qt=(M.w.qt||0)+dt;else M.w.qt=0;M.w.qx=pm.x;M.w.qy=pm.y;if(M.w.qt>4){M.w.qt=0;M.w.fant=1.6}
+    if(M.lt>120){const p=M.w.ruta[M.w.ruta.length-1];if(p){pm.x=p.x;pm.y=p.y}M.w.ruta=[];return true}return r};
+  if(M.est==='casa'){M.t-=dt;if(M.t>0)return;M.t=40;if(dialog&&dialog.npc===pm)return;if([PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'||(R.est==='casa'&&R.t<8)))return;
+    const R=[PAR14.alt,PAR14.piso].find(R=>R.ax!=null&&['aFila','subir','contar','bajar'].includes(R.est));if(!R)return;
+    const xs=PASILLOS_X.filter(x=>!LOCK[keyRack(x*T)]&&x!==R.ax).sort((a,b)=>Math.abs(a-H[0])-Math.abs(b-H[0]));if(!xs.length)return;const xw=xs[0];
+    const ex=R.ax+(xw<R.ax?-1.35:1.35);M.R=R;M.xw=xw;ruta14(M.w,[[H[0],19.5],[xw,20.9],[xw,33.05],[ex,33.15]]);M.lt=0;M.est='ida';decirPar(pm,'Voy a ver cómo van las chiquillas.',2.2,'#6b3fa0');return}
+  if(M.est==='ida'){if(!mover(64))return;M.est='visita';M.bt=0;return}
+  if(M.est==='visita'){const a0=M.bt;M.bt+=dt;const at=x=>a0<x&&M.bt>=x;const V=M.v||(M.v=pick14(VISITA14));const R=M.R,quien=R&&nId(R.s);
+    if(at(.01))decirPar(pm,V[0],2.4,'#6b3fa0');if(at(2.4)&&quien)decirPar(quien,V[1],2.2);if(M.bt<5)return;M.v=null;
+    ruta14(M.w,[[M.xw,33.05],[M.xw,20.9],[H[0],19.5],H]);M.lt=0;M.est='vuelta';return}
+  if(M.est==='vuelta'){if(!mover(64))return;pm.x=H[0]*T;pm.y=H[1]*T;M.est='casa';M.t=120+Math.random()*80;M.w.dir={x:0,y:1}}}
+function datos14(){return {q:Q14,hoy:INV14.hoy,dia:INV14.dia,total:INV14.total}}
+// ---------- enganches con el resto del juego ----------
+const _tope14=topeDe;topeDe=function(n){const t=_tope14(n);return n&&n._veh==='yenny'?t-PAR14.alt.alza-6:t};
+const _lin14=lineasNPC;lineasNPC=function(n){const r=lineas14(n);return r||_lin14(n)};
+const _dm14=drawMundo12;drawMundo12=function(){_dm14();drawMundo14()};
+const _e14=ents12;ents12=function(){return _e14().concat(ents14())};
+const _o14=obj12;obj12=function(){return obj14()||_o14()};
+const _mk14=mjKey12;mjKey12=function(k){if(mjKey14(k))return true;return _mk14(k)};
+const _dmj14=drawMJ12;drawMJ12=function(M){if(drawMJ14(M))return true;return _dmj14(M)};
+const _g14=guardar;guardar=function(){_g14();try{const k=claveSlot();const s=JSON.parse(localStorage.getItem(k)||'null');if(s){s.D14=datos14();localStorage.setItem(k,JSON.stringify(s))}}catch(e){}};
+const _c14=cargar;cargar=function(){_c14();let s=null;try{s=JSON.parse(localStorage.getItem(claveSlot())||'null')}catch(e){}
+  P.yenny=false;P.tpe=false;P.alza=0;P.pal=0;P.subir=false;devolverVeh('yennyInv');devolverVeh('tpeInv');for(const id of ['yennyInv','tpeInv']){const v=nId(id),c=id==='yennyInv'?INV14.yCasa:INV14.tCasa;v.x=c.x;v.y=c.y}
+  for(const k in PAR14){const R=PAR14[k];for(const id of [R.d,R.s]){const n=nId(id);if(n){n._veh=null;n._monta=false;n.x=CASA14[id][0]*T;n.y=CASA14[id][1]*T}}if(R.K&&LOCK[R.K]&&String(LOCK[R.K]).startsWith('inv_'))delete LOCK[R.K];Object.assign(R,{est:'casa',t:k==='alt'?20:45,ax:null,K:null,alza:0,pal:0,wd:null,ws:null,vuelta:false})}
+  Object.assign(PAME14,{est:'casa',t:70,w:null,R:null});{const pm=nId('invPame');if(pm){pm.x=CASA14.invPame[0]*T;pm.y=CASA14.invPame[1]*T}}
+  Object.assign(Q14,{estado:'nada',tipo:'alt',ax:null,ubis:[],rondas:0,espera:0});INV14.hoy={ubis:0,ok:0,dif:0};INV14.total=0;
+  if(s&&s.D14){const d=s.D14;if(d.q)Object.assign(Q14,d.q);if(d.hoy)INV14.hoy=d.hoy;INV14.dia=d.dia||0;INV14.total=d.total||0;if(Q14.estado==='activa'&&!Q14.ubis.length)Q14.estado='nada'}};
+
+/* ---------- RAMA 15: los enemigos no se acercan a las máquinas en movimiento ---------- */
+// Ratas y cajas glitcheadas se alejan de grúas, Yenny y transpaletas que están andando, y no persiguen al jugador mientras maneja.
+const MAQ15={lista:[],prev:new Map(),avisoT:0};
+const enMaquina14=()=>!!(P.grua||P.yenny||P.tpe);
+function maquinasMov(dt){const L=[],nuevo=new Map();
+  const ver=(k,x,y,r)=>{const p=MAQ15.prev.get(k);nuevo.set(k,{x,y});const v=p&&dt>0?Math.hypot(x-p.x,y-p.y)/dt:0;if(v>8)L.push({x,y,r})};
+  for(const n of NPCS){if(n.grua&&!n.vacia)ver(n.id,n.x,n.y,150);else if(n._veh)ver(n.id,n.x,n.y,130);else if(n.id==='tecnico'&&TEC.monta)ver('tec',n.x,n.y,130)}
+  if(enMaquina14())ver('P',P.x,P.y,160);
+  MAQ15.prev=nuevo;MAQ15.lista=L;return L}
+function huir14(e){if(e.t==='madre')return null;let best=null,bd=1e9;for(const m of MAQ15.lista){const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<m.r&&d<bd){bd=d;best=m}}
+  if(!best)return null;const d=Math.max(1,bd);return {x:(e.x-best.x)/d,y:(e.y-best.y)/d}}
+function cercaMaquina15(x,y){return MAQ15.lista.some(m=>Math.hypot(x-m.x,y-m.y)<m.r+60)}
+
 /* ---------- EVENTOS: camión urgente ---------- */
 function updEvento(dt){
   if(EV.estado==='nada'){EV.t-=dt;if(EV.t<=0){const op=UNIDADES.filter(u=>u.cont&&u.cont.guia.items.reduce((a,i)=>a+i.restante,0)>=8);if(!op.length){EV.t=20;return}const u=op[Math.floor(Math.random()*op.length)];
@@ -3148,9 +3985,9 @@ function hud(){
   $('mute').textContent=silencio?'🔇':'🔊';if($('musica'))$('musica').textContent=MUS.nombres[MUS.nivel];
   $('ncam').textContent=UNIDADES.filter(u=>u.cont).length+' contenedores';if(guiasAbiertas&&Math.floor(tiempo*2)!==hud.gT){hud.gT=Math.floor(tiempo*2);pintarGuias()}
   const ciclo='Jefe '+animoJefe()+' · Descargando '+cnt('cargando')+' · por revisar '+(cnt('completo')+cnt('revisando'))+' · por escanear '+cnt('revisado')+' · por almacenar '+cnt('escaneado')+' · almacenados '+CICLO.almacenados+' · ritmo '+ritmo()+' pallets/h (meta '+KPI.meta+')';
-  const _mh='<span class="cerrarp" title="Ocultar paneles">✕</span><b>Misión</b><br>'+m+(m2?'<br><br><b>Recepción</b><br>'+m2:'')+(m3?'<br><br><b>Encargado</b><br>'+m3:'')+(m4?'<br><br><b>Inventario</b><br>'+m4:'')+(m5?'<br><br><b>VAS</b><br>'+m5:'')+'<br><br><b>Picking</b><br>'+textoPick()+(textoEv5()?'<br><br><b>Eventos</b><br>'+textoEv5():'')+(DIARIO.ms?'<br><br><b>Misiones del día</b><br>'+DIARIO.ms.map(x=>(x.ok?'✓ ':'· ')+x.d+(x.ok?'':' ('+x.h+'/'+x.n+')')).join('<br>'):'')+'<br><br><b>Ciclo de andenes</b><br><span style="font-size:.9em">'+ciclo+'</span>';if(hud._mh!==_mh){hud._mh=_mh;$('mision').innerHTML=_mh}
+  const _mh='<span class="cerrarp" title="Ocultar paneles">✕</span><b>Misión</b><br>'+m+(m2?'<br><br><b>Recepción</b><br>'+m2:'')+(m3?'<br><br><b>Encargado</b><br>'+m3:'')+(m4?'<br><br><b>Inventario</b><br>'+m4:'')+(texto14()?'<br><br><b>Equipo de inventario</b><br>'+texto14():'')+(m5?'<br><br><b>VAS</b><br>'+m5:'')+'<br><br><b>Picking</b><br>'+textoPick()+(textoEv5()?'<br><br><b>Eventos</b><br>'+textoEv5():'')+(DIARIO.ms?'<br><br><b>Misiones del día</b><br>'+DIARIO.ms.map(x=>(x.ok?'✓ ':'· ')+x.d+(x.ok?'':' ('+x.h+'/'+x.n+')')).join('<br>'):'')+'<br><br><b>Ciclo de andenes</b><br><span style="font-size:.9em">'+ciclo+'</span>';if(hud._mh!==_mh){hud._mh=_mh;$('mision').innerHTML=_mh}
   const c=!dialog&&!tiendaAbierta&&cercano();const tr=!dialog&&!tiendaAbierta&&opcionTrabajo();const h=$('hint');const K=tactil?'Usar':'E';
-  if(tr&&(!c||P.carga||P.grua||P.transp||(c!==MAQ&&Math.hypot(c.x-P.x,c.y-P.y)>28&&c.id!=='panol'))){h.style.display='block';h.textContent=tr.info||K+': '+tr.t;}
+  if(tr&&(!c||P.carga||P.grua||P.transp||P.yenny||P.tpe||(c&&c.veh14)||(c!==MAQ&&Math.hypot(c.x-P.x,c.y-P.y)>28&&c.id!=='panol'))){h.style.display='block';h.textContent=tr.info||K+': '+tr.t;}
   else if(c){h.style.display='block';h.textContent=K+': '+(c===MAQ?'servirte café ('+(costoCafe()?costoCafe()+' 🪙':'gratis')+')':c.id==='panol'?'abrir la tienda del pañol':c.carro?'comprar en el carrito La Rojita':'hablar con '+c.nombre);}
   else if(P.carga==='caja'){h.style.display='block';h.textContent='Llevas '+P.cItem.nom+': déjala en un pallet de ese ítem o en uno vacío del andén '+P.cAnd;}
   else if(P.carga==='muestra'){h.style.display='block';h.textContent='Lleva la muestra de '+P.mItem.nom+' a la cubiscan';}
@@ -3308,6 +4145,12 @@ SPRITES_HD.rodrigo={"rows":[".................aaaaaaaaaa.................","....
 SPRITES_HD.fran={"rows":[".................aaaaaaaaaa.................","...............aaaaaaaaaaaaaa...............","...............aabbbbbbbbcdaa...............",".............aabbefffefffefcdaa.............",".............aabefffefffeffcdaa.............","...........aaabefffefffefffecdaaa...........","...........aagefffefhhhhffeffciaa...........",".........aaggjfffeffhhhhfefffekliaa.........",".........aagjkffefffefffefffefkliaa.........","........aagjkkfefffefffefffeffkjliaa........","........aagkkmmmmmmmmmmmmmmmmmmmliaa........",".......aagkkmmmmmmmmmmmmmmmmmmmmkliaa.......",".......aagkknnkkkkkkkkkkkkkkkkkkkliaa.......","......aagkknnnkkkkkkkkkkkkkkkkkkkkliaa......","......aagknnnkookkkkkookkkkkookknnliaa......","......aagnnnkkookkkkooookkkkookknnliaa......","......aapnnkkkooqqrrooooqqrrookkkkliaa......","......aapnkkkkooqrrrooooqrrrookkkkliaa......","......aagkkkknoorrrroooorrrrookkkkliaa......","......aagkknnnoorrroooooorrrookkkkliaa......","......aagknnnsttttoooouuoottttkkkkvwaa......","......aagnnnsstttooooouuoootttkkkkvwaa......","......aapnnkkkooooooooooxxooookkkkliaa......","......aapnkkkkoooooooooxxxooookkkkliaa......","......aagkkknnooooxxxxxxxxoooonnkkliaa......","......aagkknnnooooxxxxxxxooooonnkkliaa......","......aagknnnkkooooooooooooookkkkkvwaa......","......aalnnnkkkkooooooooooookkkkknvwaa......","......aawvnfffffffffffffffffffffnkviaa......",".......aawffyfffffffffffffffffyffviaa.......",".......aaabfffffffffffffzzffffffcdaaa.......","........aabfffffffffffffzzffffffcdaa........","........aabfffffffffffffhhffffffcdaa........","........aabfffffffffffffhhffffffcdaa........","........aaAoofffffffffffhhfffffoBCaa........","........aaAoooffyffffyffhhffffooBCaa........","........aaAooofffDffffffffffffooBCaa........","........aaAoooffffffffffffffffooBCaa........","........aaAoooffffffffffffffffooBCaa........","........aaAoooffffffffffffffffooBCaa........","........aaAoooffffffffffffffffooBCaa........","........aaBoooffyffffffffffyffooBCaa........","........aaCBBBffffffffffffffffBBBCaa........",".........aaCCCcffffffffffffffcCCCaa.........",".........aaaaaEEEEEEEEEEEEEEEEaaaaa.........","...........aaaaEEEEEEEEEEEEEEaaaa...........",".............aaaFFFFaaaaFFFFaaa.............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............","..............aaFFFFaaaaFFFFaa..............",".............aaaFFFFaaaaFFFFaaa.............","............aaaGGGGGaaaaGGGGGaaa............","............aaGGGGGGaaaaGGGGGGaa............"],"pal":{"a":"#16161e","b":"#1b265e","c":"#1c263d","d":"#182034","e":"#192569","f":"#1f2a44","g":"#322138","h":"#f5c518","i":"#2c1b12","j":"#2e2046","k":"#3a2418","l":"#342016","m":"#11151d","n":"#6a4430","o":"#e8b892","p":"#5b3d4d","q":"#fff4ea","r":"#2a1a14","s":"#f2c94c","t":"#f3a0a6","u":"#e2ad90","v":"#5f3d2b","w":"#513424","x":"#c44a5c","y":"#172033","z":"#d0d4da","A":"#c8a0a1","B":"#d1a683","C":"#b08c6f","D":"#192238","E":"#1a1a20","F":"#1a2030","G":"#1a1414"},"S":0.875,"hd":1,"ojos":[[18,16,"q"],[19,16,"q"],[18,17,"q"],[19,17,"q"],[26,16,"q"],[27,16,"q"],[26,17,"q"],[27,17,"q"]],"cara":{"L":[18,19,16,17],"R":[26,27,16,17],"boca":[18,25,24],"piel":"q"}};
 SPRITES_HD.tiaRosa={"rows":[".................aaaaaaaaaa.................","...............aaaaaaaaaaaaaa...............","...............aabbbbbbbbcdaa...............",".............aabbeeeeeeeeeecdaa.............",".............aabeeeeeeeeeeecdaa.............","...........aaabeeeeeeeeeeeeecdaaa...........","...........aafeeeeeeeeeeeeeeecgaa...........",".........aaffheeeeeeeeeeeeeeeehigaa.........",".........aafhheeeeeeeeeeeeeeeehigaa.........","........aafhhheeeeeeeeeeeeeeeehhigaa........","........aafhhjjjjjjjjjjjjjjjjjjhigaa........",".......aafhhjjjjjjjjjjjjjjjjjjjjhigaa.......",".......aafhhkkhhhhhhhhhhhhhhhhkkhigaa.......","......aafhhkkkhhhhhhhhhhhhhhhhkkhhigaa......","......aafhkkkhhllllllllllllllhhhhhmnaa......","......aafkkkhhllllllllllllllllhhhkmnaa......","......aaokkhhhlllpqllllllpqlllhhkkmgaa......","......aaokhhhhllpqqqllllpqqqllhkkkigaa......","......aafhhhhkllqqqqllllqqqqllkhkhigaa......","......aafhhkkkllqqqllllllqqqllkkhhigaa......","......aafhkkkrssttlllluullttssrrhhmnaa......","......aafkkkrrsstllllluullltssrhhkmnaa......","......aaokkhhhlllllpppppplllllhhkkmgaa......","......aaokhhhhllllppppppppllllhkkkigaa......","......aafhhhkkllllttttttttllllkkkhigaa......","......aafhhkkklllllttttttlllllkkhhigaa......","......aafhkkkhhllllllllllllllhhhhhmnaa......","......aaikkkhhhhllllllllllllhhhhhkmnaa......","......aanmkvvvvvvveevvvveevvvvvvkhmgaa......",".......aanvvvvvvvveeevveeevvvvvvvmgaa.......",".......aaawvvvvvvveeeeeeeevvvvvvxyaaa.......","........aawvvvvvvveeeeeeeevvvvvvxyaa........","........aawvvvvvvveeeeeeeevvvvvvxyaa........","........aawvvvvvvveeeeeeeevvvvvvxyaa........","........aawvvvvvvveeeeeeeevvvvvvxyaa........","........aawvvvvvveezeeeezeevvvvvxyaa........","........aawvvvvvveeeAeeeeeevvvvvxyaa........","........aawvvvvveeeeeeeeeeeevvvvxyaa........","........aawvvvvveeeeeeeeeeeevvvvxyaa........","........aawvvvvveeeeeeeeeeeevvvvxyaa........","........aawvvvvveeeeeeeeeeeevvvvxyaa........","........aaxvvvvveezeeeeeezeevvvvxyaa........","........aaBCCxvveeeeeeeeeeeevvxCCBaa........",".........aaBBBxveeeeeeeeeeeevxBBBaa.........",".........aaaaaDDeeeecccceeeeDDaaaaa.........","...........aaaaDeeeeddddeeecDaaaa...........",".............aaaEFGHaaaaEFGHaaa.............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............",".............aaaEFGHaaaaEFGHaaa.............","............aaaIIIIIaaaaIIIIIaaa............","............aaIIIIIIaaaaIIIIIIaa............"],"pal":{"a":"#16161e","b":"#c54066","c":"#ce4145","d":"#ae373b","e":"#e5484d","f":"#adb2d7","g":"#999b9f","h":"#c9ccd1","i":"#b5b8bc","j":"#b8262c","k":"#eef0f2","l":"#d8a47f","m":"#d6d8da","n":"#b5b6b8","o":"#cdd1f4","p":"#fff4ea","q":"#2a1a14","r":"#f2c94c","s":"#f3a0a6","t":"#c44a5c","u":"#e2ad90","v":"#f4f4f4","w":"#d2d4f6","x":"#dcdcdc","y":"#b9b9b9","z":"#ac363a","A":"#bc3b3f","B":"#a47d61","C":"#c29472","D":"#1a1a20","E":"#32375e","F":"#3a3d44","G":"#34373d","H":"#2c2e34","I":"#1a1414"},"S":0.875,"hd":1,"ojos":[[18,16,"p"],[19,16,"p"],[18,17,"p"],[19,17,"p"],[26,16,"p"],[27,16,"p"],[26,17,"p"],[27,17,"p"]],"cara":{"L":[18,19,16,17],"R":[26,27,16,17],"boca":[18,25,22],"piel":"p"}};
 SPRITES_HD.tiaMari={"rows":["............aa..aa..aa..aa..aa..............","...........aaa..aa..aa..aa..aaa.............","...........abbaabbaabbaabbaabba.............","..........aabcaabcaabcaabcaabcbaa...........","..........aadebbcbddcbbbeebbcbbaa...........",".........aaadebcbbeebbbeeebcbbbcbaa.........",".........aabbbfgbbcbbbeeebcbbbehbaa.........","........aabbbcggbcbbbceebcbbbceebcaa........","........aadeiiiieeiifgiiiiggiiiicbaa........","........aadiiiiieeiiggiiiigfiiicjbaa........","........aakiibbbbbbbbbbbbbbbeebijlaa........",".......aaakbbbbbbbbbbbbbbbbeeebbjlaaa.......",".......aabbbbbeebbbbbbbbbbeeebbbbbbaa.......",".....aabbbbbbbeebbbbbbbbbbeebbbbbbbbbaa.....","....aabbbbbbggbbbmmbbbbbbmmmbbbbbbbbbbaa....","....aabbbbbbggbbmmmmbbbbmmmmbbbbbbbbbbaa....","......aabbeebbbnooppnnnnooppnnggbbbbaa......","......aabbeebbnnopppnnnnopppnnggbbbbaa......","....aabbbbbbbbnnppppnnnnppppnnbbeebbbbaa....","....aabbbbbbbbnnpppnnnnnnpppnnbbeebbbbaa....","......aadebbqqrrssnnnnttnnssrrqqbbbbaa......","......aadebbqqrrsnnnnnttnnnsrrqqbbbbaa......","....aabbbbbbbbnnnnnoooooonnnnnbbbbeebbaa....","....aabbbbbbbbnnnnoooooooonnnnbbbbeebbaa....","......aagbbbbbnnnnssssssssnnnnbbbbbbaa......","......aaggbbbbbnnnnssssssnnnnbbbbbbbaa......","....aabbeebbbbbnnnnnnnnnnnnnnbbbbbggbbaa....","....aabbeebbbbbbnnnnnnnnnnnnbbbbbbggbbaa....","......abbbbguuuuuuiiuuuuiiuuuuuuuuhvaa......","......aabbguuuuuuuiiiuuiiiuuuuuuuuhvaa......","....aahhheuuuuuuuuiiiiiiiiuuuuuuggbbbaa.....","....aavvvheuuuuuuuiiiiiiiiuuuuuuggbbbbaa....",".....aaaaveeuuuuuuiiiiiiiiuuuuuuwxaahvaa....",".......aaadeuuuuuuiiiiiiiiuuuuuuwxaavva.....",".......aaayuuuuuuuiiiiiiiiuuuuuuhvaaaaa.....","........aayuuuuuuiiziiiiziiuuuuuhvaaa.......","........aayuuuuuuiiiAiiiiiiuuuuuwxaaa.......","........aayuuuuuiiiiiiiiiiiiuuuuwxaa........","........aayuuuuuiiiiiiiiiiiiuuuuwxaa........","........aayuuuuuiiiiiiiiiiiiuuuuwxaa........","........aayuuuuuiiiiiiiiiiiiuuuuwxaa........","........aawuuuuuiiziiiiiiziiuuuuwxaa........","........aaBCCwuuiiiiiiiiiiiiuuwCCBaa........",".........aaBBBwuiiiiiiiiiiiiuwBBBaa.........",".........aaaaaDDiiiijjjjiiiiDDaaaaa.........","...........aaaaDiiiilllliiijDaaaa...........",".............aaaEFGHaaaaEFGHaaa.............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............","..............aaEFGHaaaaEFGHaa..............",".............aaaEFGHaaaaEFGHaaa.............","............aaaIIIIIaaaaIIIIIaaa............","............aaIIIIIIaaaaIIIIIIaa............"],"pal":{"a":"#16161e","b":"#1f1a1c","c":"#191849","d":"#40385f","e":"#4a3f45","f":"#0d0d3e","g":"#100c0e","h":"#43393e","i":"#e5484d","j":"#ce4145","k":"#c54066","l":"#ae373b","m":"#2a1d18","n":"#c68e62","o":"#fff4ea","p":"#2a1a14","q":"#f2c94c","r":"#f3a0a6","s":"#c44a5c","t":"#e2ad90","u":"#f4f4f4","v":"#383034","w":"#dcdcdc","x":"#b9b9b9","y":"#d2d4f6","z":"#ac363a","A":"#bc3b3f","B":"#966c4a","C":"#b28058","D":"#1a1a20","E":"#32375e","F":"#3a3d44","G":"#34373d","H":"#2c2e34","I":"#1a1414"},"S":0.875,"hd":1,"ojos":[[16,8,"i"],[17,8,"i"],[16,9,"i"],[17,9,"i"],[26,8,"i"],[27,8,"i"],[26,9,"i"],[27,9,"i"]],"cara":{"L":[16,17,8,9],"R":[26,27,8,9],"boca":[16,27,20],"piel":"i"}};
+SPRITES_HD.invPame={"rows":["..............aaaaaaaaaaaaaaaa..............","..............aaaaaaaaaaaaaaaa..............","............aabbbbbbbbbbbbbbbbaa............","............aabbbbbbbbbbbbbbbbaa............","..........aabbbbccccccccbbbbbbbbaa..........","..........aabbbbccccccccbbbbbbbbaa..........","..........aabbddeeddffffddeeddbbaa..........","..........aabbddeeddffffddeeddbbaa..........","........aabbbbbbbbbbbbbbbbbbbbbbbbaa........","........aabbbbbbbbbbbbbbbbbbbbbbbbaa........","........aabbbbbbbbbbbbggggggggbbbbaa........","........aabbbbbbbbbbbbggggggggbbbbaa........","........aabbhhggggggggggggggggbbbbaa........","........aabbhhggggggggggggggggbbbbaa........","........aabbbbggggggggggggggggbbbbaa........","........aabbbbggggggggggggggggbbbbaa........","......aahhhhggggiiiiggggiiiiggjjhhhhaa......","......aahhhhggggiiiiggggiiiiggjjhhhhaa......","......aahhkkggggiiiiggggiiiiggjjkkhhaa......","......aahhkkggggiiiiggggiiiiggjjkkhhaa......","......aahhhhggllgggggggggggglljjhhhhaa......","......aahhhhggllgggggggggggglljjhhhhaa......","......aahhhhggggggmmnnnnmmggggjjhhhhaa......","......aahhhhggggggmmnnnnmmggggjjhhhhaa......","......aahhhhhhjjjjjjjjjjjjjjjjhhhhhhaa......","......aahhhhhhjjjjjjjjjjjjjjjjhhhhhhaa......","......aakkhhhhhhhhjjjjjjjjhhhhhhhhkkaa......","......aakkhhhhhhhhjjjjjjjjhhhhhhhhkkaa......","....aaooooooooppqqqqggggqqrrppooppooooaa....","....aaooooooooppqqqqggggqqrrppooppooooaa....","....aaooooooooppqqqqqqqqqqrrppooppooooaa....","....aaooooooooppqqqqqqqqqqrrppooppooooaa....","....aaoooooossppqqqqqqqqqqrrppssppooooaa....","....aaoooooossppqqqqqqqqqqrrppssppooooaa....","....aaooooooooppqqqqqqqqqqrrppooppooooaa....","....aaooooooooppqqqqqqqqqqrrppooppooooaa....","....aaggggooooppqqttuuqqqqrrppooppggggaa....","....aaggggooooppqqttuuqqqqrrppooppggggaa....","....aaggggooooppqquuuuqqqqrrppooppvvvvvvaa..","....aaggggooooppqquuuuqqqqrrppooppvvvvvvaa..","....aaggggooooppqqqqqqqqqqrrppooppwwwwwwaa..","....aaggggooooppqqqqqqqqqqrrppooppwwwwwwaa..","....aajjjjooooppqqqqqqqqqqrrppooppwwxxwwaa..","....aajjjjooooppqqqqqqqqqqrrppooppwwxxwwaa..","......aaaaaayyyyyyyyyyyyyyyyyyyyaawwwwwwaa..","......aaaaaayyyyyyyyyyyyyyyyyyyyaawwwwwwaa..","..........aazzzzzzAAaaaazzzzzzAAaaaaaaaa....","..........aazzzzzzAAaaaazzzzzzAAaaaaaaaa....","..........aazzzzzzAAaaaazzzzzzAAaa..........","..........aazzzzzzAAaaaazzzzzzAAaa..........","..........aazzzzzzAAaaaazzzzzzAAaa..........","..........aazzzzzzAAaaaazzzzzzAAaa..........","..........aazzzzzzAAaaaazzzzzzAAaa..........","..........aazzzzzzAAaaaazzzzzzAAaa..........","........aaBBBBBBBBBBaaaaBBBBBBBBBBaa........","........aaBBBBBBBBBBaaaaBBBBBBBBBBaa........","........aaCCCCCCCCCCaaaaCCCCCCCCCCaa........","........aaCCCCCCCCCCaaaaCCCCCCCCCCaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#d9a55a","c":"#efc27a","d":"#22222a","e":"#5a6a8a","f":"#55555f","g":"#f0c3a0","h":"#c98d45","i":"#2a1d18","j":"#d9a882","k":"#b07a38","l":"#f3a0a6","m":"#7a2a22","n":"#d0506a","o":"#4f74ad","p":"#3f5f91","q":"#e0a530","r":"#c48d22","s":"#d8dde6","t":"#2f6fd0","u":"#ffffff","v":"#cfd4dc","w":"#a0703c","x":"#f4f4f4","y":"#6b4a2a","z":"#2d3e66","A":"#24324f","B":"#f0f0f0","C":"#c9ced6"},"S":0.875,"hd":1};
+SPRITES_HD.invJavi={"rows":["..............aaaaaaaaaaaabbccbbbbaa........","..............aaaaaaaaaaaabbccbbbbaa........","............aabbbbbbbbbbbbbbbbbbbbaa........","............aabbbbbbbbbbbbbbbbbbbbaa........","..........aabbbbddddddddbbbbbbeebbbbaa......","..........aabbbbddddddddbbbbbbeebbbbaa......","..........aabbbbbbbbbbbbbbbbbbeebbbbaa......","..........aabbbbbbbbbbbbbbbbbbeebbbbaa......","........aabbbbbbbbbbbbbbbbbbbbbbbbbbaa......","........aabbbbbbbbbbbbbbbbbbbbbbbbbbaa......","........aabbbbffffbbbbbbbbbbbbbbbbbbbbaa....","........aabbbbffffbbbbbbbbbbbbbbbbbbbbaa....","........aabbbbffffffffffffffffbbbbccbbaa....","........aabbbbffffffffffffffffbbbbccbbaa....","........aabbbbffffffffffffffffbbbbccbbaa....","........aabbbbffffffffffffffffbbbbccbbaa....","........aabbbbffggggffffggggffhhbbccbbaa....","........aabbbbffggggffffggggffhhbbccbbaa....","..........aaffffggggffffggggffhhbbccbbaa....","..........aaffffggggffffggggffhhbbccbbaa....","........aaiiffjjffffffffffffjjhhiiccbbaa....","........aaiiffjjffffffffffffjjhhiiccbbaa....","..........aaffffffkkllllkkffffhhbbbbbbaa....","..........aaffffffkkllllkkffffhhbbbbbbaa....","............aahhhhhhhhhhhhhhhhaabbbbbbaa....","............aahhhhhhhhhhhhhhhhaabbbbbbaa....","......aaaaaaaaaaaahhhhhhhhaaaaaaaabbaa......","......aaaaaaaaaaaahhhhhhhhaaaaaaaabbaa......","....aammmmmmmmmmmmmmnnnnmmmmmmmmoommmmaa....","....aammmmmmmmmmmmmmnnnnmmmmmmmmoommmmaa....","....aammmmmmmmmmmmmmmmmmmmppeemmoommmmaa....","....aammmmmmmmmmmmmmmmmmmmppeemmoommmmaa....","....aaeeeemmmmmmmmmmmmmmmmmmmmmmooeeeeaa....","....aaeeeemmmmmmmmmmmmmmmmmmmmmmooeeeeaa....","....aammmmeeeeeeeeeeeeeeeeeeeeeeqqmmmmaa....","....aammmmeeeeeeeeeeeeeeeeeeeeeeqqmmmmaa....","....aaffffmmmmmmmmmmmmmmmmmmmmmmooffffaa....","....aaffffmmmmmmmmmmmmmmmmmmmmmmooffffaa....","....aaffffeeeeeeeeeeeeeeeeeeeeeeqqffffaa....","....aaffffeeeeeeeeeeeeeeeeeeeeeeqqffffaa....","....aaffffmmmmmmmmmmmmmmmmmmmmmmooffffaa....","....aaffffmmmmmmmmmmmmmmmmmmmmmmooffffaa....","....aahhhhmmmmmmmmmmmmmmmmmmmmmmoohhhhaa....","....aahhhhmmmmmmmmmmmmmmmmmmmmmmoohhhhaa....","......aaaaaarrrrrrrrrrrrrrrrrrrraaaaaa......","......aaaaaarrrrrrrrrrrrrrrrrrrraaaaaa......","..........aarrrrrrssaaaarrrrrrssaa..........","..........aarrrrrrssaaaarrrrrrssaa..........","..........aarrrrrrssaaaarrrrrrssaa..........","..........aarrrrrrssaaaarrrrrrssaa..........","..........aaeeeeeeeeaaaaeeeeeeeeaa..........","..........aaeeeeeeeeaaaaeeeeeeeeaa..........","..........aarrrrrrssaaaarrrrrrssaa..........","..........aarrrrrrssaaaarrrrrrssaa..........","........aattttttttttaaaattttttttttaa........","........aattttttttttaaaattttttttttaa........","........aannnnnnnnnnaaaannnnnnnnnnaa........","........aannnnnnnnnnaaaannnnnnnnnnaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#1b1418","c":"#2c2228","d":"#3a2e36","e":"#3fb950","f":"#e0a98a","g":"#1e1612","h":"#c58c6c","i":"#f2c94c","j":"#ef9a8e","k":"#7a2a22","l":"#b8405a","m":"#26262e","n":"#3a3a44","o":"#1d1d24","p":"#e9eef2","q":"#2e8a3e","r":"#1c1c22","s":"#141419","t":"#121214"},"S":0.875,"hd":1};
+SPRITES_HD.invConi={"rows":["..............aaaaaaaaaaaaaaaa..............","..............aaaaaaaaaaaaaaaa..............","............aabbbbbbbbbbbbbbbbaa............","............aabbbbbbbbbbbbbbbbaa............","..........aabbbbbbbbccccccccbbbbaa..........","..........aabbbbbbbbccccccccbbbbaa..........","..........aabbbbbbbbbbbbbbbbbbbbaa..........","..........aabbbbbbbbbbbbbbbbbbbbaa..........","........aabbbbbbbbbbbbbbddddddddbbaa........","........aabbbbbbbbbbbbbbddddddddbbaa........","........aabbbbbbbbbbeeeeeeeeeeddbbaa........","........aabbbbbbbbbbeeeeeeeeeeddbbaa........","........aabbbbeeeeeeeeeeeeeeeeffbbaa........","........aabbbbeeeeeeeeeeeeeeeeffbbaa........","........aabbeeeeeeeeeeeeeeeeeeffaa..........","........aabbeeeggggggeeggggggeffaa..........","..........aaeeeghhhhgggghhhhgeffaa..........","..........aaeeeghhhhgeeghhhhgeffaa..........","..........aaeeeghhhhgeeghhhhgeffaa..........","..........aaeeeghhhhgeeghhhhgeffaa..........","..........aaeeiggggggeeggggggiffaa..........","..........aaeeiieeeeeeeeeeeeiiffaa..........","..........aaeeeeeejjkkkkjjeeeeffaa..........","..........aaeeeeeejjkkkkjjeeeeffaa..........","............aaffffffffffffffffaa............","............aaffffffffffffffffaa............","......aaaaaaaaaaaaffffffffaaaaaaaaaaaa......","......aaaaaaaaaaaaffffffffaaaaaaaaaaaa......","....aallllllllllllllmmmmllllllllnnllllaa....","....aallllllllllllllmmmmllllllllnnllllaa....","....aallllllllllllllllllllooppllnnllllaa....","....aallllllllllllllllllllooppllnnllllaa....","....aappppllllllllllllllllllllllnnppppaa....","....aappppllllllllllllllllllllllnnppppaa....","....aallllppppppppppppppppppppppqqllllaa....","....aallllppppppppppppppppppppppqqllllaa....","....aaeeeellllllllllllllllllllllnneeeeaa....","....aaeeeellllllllllllllllllllllnneeeeaa....","....aaeeeeppppppppppppppppppppppqqrrssrraa..","....aaeeeeppppppppppppppppppppppqqrrssrraa..","....aaeeeellllllllllllllllllllllnnrrrrrraa..","....aaeeeellllllllllllllllllllllnnrrrrrraa..","....aaffffllllllllllllllllllllllnnrrrrrraa..","....aaffffllllllllllllllllllllllnnrrrrrraa..","......aaaaaattttttttttttttttttttaaaaaaaa....","......aaaaaattttttttttttttttttttaaaaaaaa....","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aappppppppaaaappppppppaa..........","..........aappppppppaaaappppppppaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","........aavvvvvvvvvvaaaavvvvvvvvvvaa........","........aavvvvvvvvvvaaaavvvvvvvvvvaa........","........aammmmmmmmmmaaaammmmmmmmmmaa........","........aammmmmmmmmmaaaammmmmmmmmmaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#e8dcc0","c":"#fff6dc","d":"#c9b98f","e":"#f2cfb5","f":"#d8b296","g":"#6b4fa8","h":"#2a3a6a","i":"#f3a0a6","j":"#7a2a22","k":"#c44a5c","l":"#26262e","m":"#3a3a44","n":"#1d1d24","o":"#e9eef2","p":"#3fb950","q":"#2e8a3e","r":"#2b2f36","s":"#e5484d","t":"#1c1c22","u":"#141419","v":"#121214"},"S":0.875,"hd":1};
+SPRITES_HD.invDani={"rows":["..............aaaaaaaaaaaaaaaa..............","..............aaaaaaaaaaaaaaaa..............","............aabbbbbbbbbbbbbbbbaa............","............aabbbbbbbbbbbbbbbbaa............","..........aabbccccccccbbccccccbbaa..........","..........aabbccccccccbbccccccbbaa..........","........aabbbbbbbbbbccbbbbbbbbbbbbaa........","........aabbbbbbbbbbccbbbbbbbbbbbbaa........","........aabbbbbbbbbbddbbbbbbbbbbbbaa........","........aabbbbbbbbbbddbbbbbbbbbbbbaa........","........aabbbbeeeeeeeeeeeeeeeebbbbaa........","........aabbbbeeeeeeeeeeeeeeeebbbbaa........","........aabbeeeeeeeeeeeeeeeeeeffbbaa........","........aabbeeeeeeeeeeeeeeeeeeffbbaa........","........aabbeeeeeeeeeeeeeeeeeeffbbaa........","........aabbeeeeeeeeeeeeeeeeeeffbbaa........","........aabbeeeeggggeeeeggggeeffbbaa........","........aabbeeeeggggeeeeggggeeffbbaa........","......aabbbbeeeeggggeeeeggggeeffbbccaa......","......aabbbbeeeeggggeeeeggggeeffbbccaa......","......aaccbbeehheeeeeeeeeeeehhffccbbaa......","......aaccbbeehheeeeeeeeeeeehhffccbbaa......","......aabbcceeeeeeiijjjjiieeeeffbbccaa......","......aabbcceeeeeeiijjjjiieeeeffbbccaa......","......aaccbbaaffffffffffffffffaaccbbaa......","......aaccbbaaffffffffffffffffaaccbbaa......","......aabbccaaaaaaffffffffaaaaaabbccaa......","......aabbccaaaaaaffffffffaaaaaabbccaa......","....aakkkkkkkkkkkkkkllllkkkkkkkkmmkkkkaa....","....aakkkkkkkkkkkkkkllllkkkkkkkkmmkkkkaa....","....aakkkkkkkkkkkkkkkkkkkknnookkmmkkkkaa....","....aakkkkkkkkkkkkkkkkkkkknnookkmmkkkkaa....","....aaooookkkkkkkkkkkkkkkkkkkkkkmmooooaa....","....aaooookkkkkkkkkkkkkkkkkkkkkkmmooooaa....","....aakkkkooooooooooooooooooooooppkkkkaa....","....aakkkkooooooooooooooooooooooppkkkkaa....","....aaeeeekkkkkkkkkkkkkkkkkkkkkkmmeeeeaa....","....aaeeeekkkkkkkkkkkkkkkkkkkkkkmmeeeeaa....","....aaeeeeooooooooooooooooooooooppeeeeaa....","....aaeeeeooooooooooooooooooooooppeeeeaa....","....aaeeeekkkkkkkkkkkkkkkkkkkkkkmmeeeeaa....","....aaeeeekkkkkkkkkkkkkkkkkkkkkkmmeeeeaa....","....aaffffkkkkkkkkkkkkkkkkkkkkkkmmffffaa....","....aaffffkkkkkkkkkkkkkkkkkkkkkkmmffffaa....","......aaaaaaqqqqqqqqqqqqqqqqqqqqaaaaaa......","......aaaaaaqqqqqqqqqqqqqqqqqqqqaaaaaa......","..........aaqqqqqqrraaaaqqqqqqrraa..........","..........aaqqqqqqrraaaaqqqqqqrraa..........","..........aaqqqqqqrraaaaqqqqqqrraa..........","..........aaqqqqqqrraaaaqqqqqqrraa..........","..........aaooooooooaaaaooooooooaa..........","..........aaooooooooaaaaooooooooaa..........","..........aaqqqqqqrraaaaqqqqqqrraa..........","..........aaqqqqqqrraaaaqqqqqqrraa..........","........aassssssssssaaaassssssssssaa........","........aassssssssssaaaassssssssssaa........","........aallllllllllaaaallllllllllaa........","........aallllllllllaaaallllllllllaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#3a2418","c":"#523422","d":"#20140c","e":"#b57a53","f":"#9a6542","g":"#1e1612","h":"#d9806a","i":"#7a2a22","j":"#9a3a3a","k":"#26262e","l":"#3a3a44","m":"#1d1d24","n":"#e9eef2","o":"#3fb950","p":"#2e8a3e","q":"#1c1c22","r":"#141419","s":"#121214"},"S":0.875,"hd":1};
+SPRITES_HD.invFer={"rows":["........aaaabbbbccbbbbbbbbbbccbbaaaa........","........aaaabbbbccbbbbbbbbbbccbbaaaa........","......aabbccbbbbbbbbbbccbbbbbbbbbbbbaa......","......aabbccbbbbbbbbbbccbbbbbbbbbbbbaa......","....aabbbbbbbbccbbbbbbbbccbbbbbbccbbbbaa....","....aabbbbbbbbccbbbbbbbbccbbbbbbccbbbbaa....","....aabbccbbbbbbbbbbbbbbbbbbbbbbbbccbbaa....","....aabbccbbbbbbbbbbbbbbbbbbbbbbbbccbbaa....","..aabbbbbbddeeeeeeeeeeeeeeeeeeeeddbbbbbbaa..","..aabbbbbbddeeeeeeeeeeeeeeeeeeeeddbbbbbbaa..","..aabbbbbbbbbbffffffffffffffffbbbbbbbbbbaa..","..aabbbbbbbbbbffffffffffffffffbbbbbbbbbbaa..","..aabbccbbbbbbffffffffffffffffbbbbbbccbbaa..","..aabbccbbbbbbffffffffffffffffbbbbbbccbbaa..","..aabbbbbbbbffffffffffffffffffggbbbbbbbbaa..","..aabbbbbbbbffffffffffffffffffggbbbbbbbbaa..","..aabbbbbbbbffffhhhhffffhhhhffggbbbbbbbbaa..","..aabbbbbbbbffffhhhhffffhhhhffggbbbbbbbbaa..","..aabbccbbbbffffhhhhffffhhhhffggbbbbccbbaa..","..aabbccbbbbffffhhhhffffhhhhffggbbbbccbbaa..","..aabbbbbbbbffiiffffffffffffiiggbbbbbbbbaa..","..aabbbbbbbbffiiffffffffffffiiggbbbbbbbbaa..","..aabbbbbbbbffffffjjkkkkjjffffggbbbbbbbbaa..","..aabbbbbbbbffffffjjkkkkjjffffggbbbbbbbbaa..","....aabbbbbbbbggggggggggggggggbbbbbbbbaa....","....aabbbbbbbbggggggggggggggggbbbbbbbbaa....","......aaaaaaaaaaaaggggggggaaaaaaaaaaaa......","......aaaaaaaaaaaaggggggggaaaaaaaaaaaa......","....aallllllllllllllmmmmllllllllnnllllaa....","....aallllllllllllllmmmmllllllllnnllllaa....","....aallllllllllllllllllllooppllnnllllaa....","....aallllllllllllllllllllooppllnnllllaa....","....aappppllllllllllllllllllllllnnppppaa....","....aappppllllllllllllllllllllllnnppppaa....","....aallllppppppppppppppppppppppqqllllaaaa..","....aallllppppppppppppppppppppppqqllllaaaa..","....aaffffllllllllllllllllllllllnnrrrrrrrraa","....aaffffllllllllllllllllllllllnnrrrrrrrraa","....aaffffppppppppppppppppppppppqqrrssssrraa","....aaffffppppppppppppppppppppppqqrrssssrraa","....aaffffllllllllllllllllllllllnnrrssssrraa","....aaffffllllllllllllllllllllllnnrrssssrraa","....aaggggllllllllllllllllllllllnnrrrrrrrraa","....aaggggllllllllllllllllllllllnnrrrrrrrraa","......aaaaaattttttttttttttttttttaaaaaaaaaa..","......aaaaaattttttttttttttttttttaaaaaaaaaa..","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","..........aappppppppaaaappppppppaa..........","..........aappppppppaaaappppppppaa..........","..........aattttttuuaaaattttttuuaa..........","..........aattttttuuaaaattttttuuaa..........","........aavvvvvvvvvvaaaavvvvvvvvvvaa........","........aavvvvvvvvvvaaaavvvvvvvvvvaa........","........aammmmmmmmmmaaaammmmmmmmmmaa........","........aammmmmmmmmmaaaammmmmmmmmmaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#8a3a1c","c":"#b5532a","d":"#d4a514","e":"#f5c518","f":"#7a4a30","g":"#653b25","h":"#140c08","i":"#a0584a","j":"#7a2a22","k":"#7a2a2a","l":"#26262e","m":"#3a3a44","n":"#1d1d24","o":"#e9eef2","p":"#3fb950","q":"#2e8a3e","r":"#2b2f36","s":"#5fb3ff","t":"#1c1c22","u":"#141419","v":"#121214"},"S":0.875,"hd":1};
+SPRITES_HD.invAdm={"rows":["..........aabbbbbbbbbbbbbbbbbbbbaa..........","..........aabbbbbbbbbbbbbbbbbbbbaa..........","........aabbbbbbbbccbbbbbbbbccbbbbaa........","........aabbbbbbbbccbbbbbbbbccbbbbaa........","........aabbbbccbbbbbbbbccbbbbbbbbaa........","........aabbbbccbbbbbbbbccbbbbbbbbaa........","......aabbbbccbbbbbbbbbbbbbbbbccbbbbaa......","......aabbbbccbbbbbbbbbbbbbbbbccbbbbaa......","......aabbbbbbbbbbbbbbbbbbbbbbbbbbbbaa......","......aabbbbbbbbbbbbbbbbbbbbbbbbbbbbaa......","......aabbbbbbbbbbbbbbddbbbbbbbbbbbbaa......","......aabbbbbbbbbbbbbbddbbbbbbbbbbbbaa......","......aabbbbbbddddddddddddddddbbbbbbaa......","......aabbbbbbddddddddddddddddbbbbbbaa......","......aabbbbddeeeeeeeeeeeeeeeeffbbaa........","......aabbbbddeeeedddeeeeeddeeffbbaa........","........aaaaddeeggggdeedggggdeffaa..........","........aaaaddedggggdeedggggdeffaa..........","..........aaddedggggdeedggggdeffaa..........","..........aaddedggggdeedggggdeffaa..........","..........aaddehddiiieeiiiddheffaa..........","..........aaddeeeeeeeeeeeeeeeeffaa..........","..........aaddddddjjkkkkjjddddffaa..........","..........aaddddddjjkkkkjjddddffaa..........","............aaffffffiiiiffffffaa............","............aaffffffiiiiffffffaa............","......aaaaaaaaaaaaffiiffffaaaaaaaaaaaa......","......aaaaaaaaaaaaffiiffffaaaaaaaaaaaa......","....aallllmmnnnnnnnnllllnnnnnnnnmmllllaa....","....aallllmmnnnnnnnnllllnnnnnnnnmmllllaa....","....aallllmmnnnnnnnnllllnnnnnnnnmmllllaa....","....aallllmmnnnnnnnnllllnnnnnnnnmmllllaa....","....aaooppmmnnnnnnnnllllnnnnnnnnmmooooaa....","....aaooppmmnnnnnnnnllllnnnnnnnnmmooooaa....","....aaddooqqqqqqqqqqllllqqqqqqqqqqrrooaa....","....aaddooqqqqqqqqqqllllqqqqqqqqqqrrooaa....","....aaooddmmnnnnnnnnllllnnnnnnnnmmooddaa....","....aaooddmmnnnnnnnnllllnnnnnnnnmmooddaa....","....aaddoommnnssmmnnllllnnssmmnnmmddooaa....","....aaddoommnnssmmnnllllnnssmmnnmmddooaa....","....aaddddmmnnmmmmnnllllnnmmmmnnmmooddaa....","....aaddddmmnnmmmmnnllllnnmmmmnnmmooddaa....","....aaffffmmnnnnnnnnllllnnnnnnnnmmffffaa....","....aaffffmmnnnnnnnnllllnnnnnnnnmmffffaa....","......aaaaaattttttttttttttttttttaaaaaa......","......aaaaaattttttttttttttttttttaaaaaa......","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","..........aauuuuuuvvaaaauuuuuuvvaa..........","........aawwwwwwwwwwaaaawwwwwwwwwwaa........","........aawwwwwwwwwwaaaawwwwwwwwwwaa........","........aaxxxxxxxxxxaaaaxxxxxxxxxxaa........","........aaxxxxxxxxxxaaaaxxxxxxxxxxaa........","..........aaaaaaaaaa....aaaaaaaaaa..........","..........aaaaaaaaaa....aaaaaaaaaa.........."],"pal":{"a":"#16161e","b":"#1b1614","c":"#2e2622","d":"#d9a07a","e":"#3a3a46","f":"#bd855f","g":"#1e1612","h":"#d98a76","i":"#2a1a14","j":"#7a2a22","k":"#9a3a3a","l":"#1f1f26","m":"#2457b0","n":"#2f6fd0","o":"#2b3a55","p":"#7a2a3a","q":"#d8dde6","r":"#2b5a3a","s":"#9fb7e0","t":"#2a2a30","u":"#3d5f9a","v":"#2f4c80","w":"#1a1a1e","x":"#3a3a44"},"S":0.875,"hd":1};
 for(const k in SPRITES_HD)SPRITES[k]=SPRITES_HD[k];
 // grueros: Nacho (relajado, tatuajes), Jean (haitiano, diligente) y Cami (dulce y cariñosa)
 const SPRITES_GRU={"gNacho":{"rows":[".................aaaaaaaaaa.................","...............aaaaaaaaaaaaaa...............","...............aabcbbbcbbbcaa...............",".............aaabcbbbcbbbcbbbaa.............",".............aadcbeecbeecbefcaa.............","...........aaadcbbeebbeebbeeebbaa...........","...........aabceeecbeecbeecbefcaa...........","..........aabcbbeebbeebbeebbeebbaa..........","..........aacbbgggggggggggggggbbaa..........","..........aabbggggggggggggggggbcaa..........","..........aabbgggggggggggbbgggbbaa..........",".........aabbbggggggggggbbbbggbbbaa.........",".........aabbbgggbbgggggbbbbbbbbbaa.........","........aabbbbggbbbbggggbbbbbbbbbbaa........","........aabbbbgghhhhggggiijjgbbbbbaa........","........aabbbbgghhhhggggiiijggbbbbaa........","........aadebbggiiiiggggiiiiggbbbbaa........","........aadebggggiiggggggiiggggbbbaa........","........aabbbgggggggkkkkgggggggbbbaa........","........aabblmggggggkkkkggggggmlbbaa........","........aabbalggggggggggggnngmlafoaa........","........aabbbapgggggggggggnnmlaafoaa........","........aabbbbqgggggnnjjjggggqbbbbaa........","........aabbbbqqqgggnnjjjjgqqqbbbbaa........","........aadebbrqqqqgggggqqqqqrbbbbaa........",".......aaadebbrrrqqqggggqqqrrrbbbbaaa.......",".......aasbbbbrrrrrrrrrrrrrrrrbbbbtaa.......","......aasrbbbrrtrrrrrrrrrrrrtrrbbbutaa......","......aasrbbbrrrrrrrrrrrrrrrrrrbbbutaa......","......aasrbbrrrrrrrrrrrrrrrrrrrrbbutaa......","......aasrrrrrrrrrrrrrrrrrrrrrrrrrutaa......","......aasrrrrrrrrrrrrrrrrrrrrrrrrrutaa......","......aavwggxxxxxxxxxxxxxxxxxxxxwwmlaa......","......aavgwgxxyxxxxxxxxxxxxxxyxxwgzlaa......","......aapgwwrrrArrrrrrrrrrrrrrrrggmBaa......","......aapgwwrrrrrrrrrrrrrrrrrrrrggzBaa......","......aavwggrrrrrrrrrrrrrrrrrrrrwwzBaa......","......aavwggrrrrrrrrrrrrrrrrrrrrwwzBaa......","......aapwwwxxxxxxxxxxxxxxxxxxxxwwzlaa......","......aamgwwxxyxxxxxxxxxxxxxxyxxwgmlaa......","......aalmmmrrrrrrrrrrrrrrrrrrrrmmmlaa......",".......aalllurrrrrrrrrrrrrrrrrrulllaa.......",".......aaaaaCCCCCCCCCCCCCCCCCCCCaaaaa.......",".........aaaaCCCCCCCCCCCCCCCCCCaaaa.........","...........aaaDDEDDDaaaaDDEDDDaaa...........","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaFxGxHIaaaaFxGxHIaa............","............aaFxGxHIaaaaFxGxHIaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","............aaDDEDDDaaaaDDEDDDaa............","...........aaaDDDDDDaaaaDDDDDDaaa...........","..........aaaJJJJJJJaaaaJJJJJJJaaa..........","..........aaJJJJJJJJaaaaJJJJJJJJaa.........."],"pal":{"a":"#16161e","b":"#211f27","c":"#1a1c52","d":"#403f6e","e":"#4a4756","f":"#43404d","g":"#d9a07a","h":"#b97e5a","i":"#1e1612","j":"#fff4ea","k":"#c88a64","l":"#a57a5d","m":"#c3906e","n":"#7a2a22","o":"#383641","p":"#bb8c8d","q":"#b98a6a","r":"#2c2c36","s":"#262852","t":"#212129","u":"#282831","v":"#254282","w":"#2b4a6e","x":"#3ba3ff","y":"#2c7abf","z":"#274363","A":"#3086d1","B":"#213854","C":"#1a1a20","D":"#26262f","E":"#1b1b21","F":"#338eff","G":"#2972b3","H":"#3593e6","I":"#2d7cc2","J":"#121010"},"S":0.875,"hd":1,"ojos":[[24,14,"g"],[25,14,"g"],[24,15,"g"],[25,15,"g"]],"cara":null},"gJean":{"rows":[".................aaaaaaaaaa.................","...............aaaaaaaaaaaaaa...............","...............aabcbbbcbbbcaa...............",".............aabbcbbbcbbbcbbbaa.............",".............aabdebbdebbdebbcaa.............","...........aabbceebceebceebcbbbaa...........","...........aabcffffffffffffffbcaa...........","..........aabfffffffffffffffffgbaa..........","..........aahffffiiffffffiifffgjaa..........","..........aahfffiiikffffiiikffgjaa..........","..........aahfffllmmffffmmllffgjaa..........","..........aahfffflmmffffmmlfffgjaa..........","..........aahfffffmmffffmmffffgjaa..........","..........aagfffffmmffffmmffffgjaa..........","..........aajffffffffnnfffffffgjaa..........","...........aagffffffnnnnfffffgjaa...........","...........aajffoolllllllloofgjaa...........","............aahfooollllllooogjaa............","............aahffoooooooooofgjaa............","...........aaahffffoooooofffgjaaa...........",".........aaaaapfffffffffffffgqaaaaa.........",".......aaaaaaprrrffffffffffrrsqaaaaaa.......",".......aapppprrrrrrrrrrrrrrrrrrppsqaa.......","......aaprrrrrrrrrrrrrrrrrrrrrrrrrsqaa......","......aaprrrrrrrrrrrrrrrrrrrrrrrrrsqaa......","......aaprrrrrrrrrrrrrrrrrrrrrrrrrsqaaa.....","......aaprrrrrrrrrrrrrrrrrrrrrrrrrsqaaaaa...","......aaprqrrrrrrrrrrrrrrrrrrrrrrqsqaaaaaaa.","......aahfffttttttttttttttttttttffuuvvvwxaa.","......aahfffttttttttttttttttttttffuuuuuuwxaa","......aahfffrrrrrrrrrrrrrrrrrrrrffuuuyyuwxaa","......aahfffrrrrrrrrrrrrrrrrrrrrffuuyyyywxaa","......aahfffrrrrrrrrrrrrrrrrrrrrffuuzzyywxaa","......aahfffrrqrrrrrrrrrrrrrrqrrffuuzzzywxaa","......aahffftttAttttttttttttttttffuuyzzzwxaa","......aagfffttttttttttttttttttttffuuyyzzwxaa","......aajgggrrrrrrrrrrrrrrrrrrrrggwwBBBBwxaa",".......aajjjsrrrrrrrrrrrrrrrrrrsjjxxCCCCxaa.",".......aaaaaDDDDDDDDDDDDDDDDDDDDaaaaaaaaaaa.",".........aaaaDDEDDDDDDDDDDDDEDDaaaaaaaaaa...","...........aaaFFFFFFaaaaFFFFFFaaa...........","............aaFFFFFFaaaaFFFFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaHtItJKaaaaHtItJKaa............","............aaHtItJKaaaaHtItJKaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","............aaFFGFFFaaaaFFGFFFaa............","...........aaaFFFFFFaaaaFFFFFFaaa...........","..........aaaLLLLLLLaaaaLLLLLLLaaa..........","..........aaLLLLLLLLaaaaLLLLLLLLaa.........."],"pal":{"a":"#16161e","b":"#0f0c0c","c":"#0c0d3d","d":"#222050","e":"#2a2424","f":"#5a3825","g":"#513221","h":"#4d3244","i":"#140e0a","j":"#442b1c","k":"#100e3b","l":"#fff4ea","m":"#1e1612","n":"#4a2c1c","o":"#2e1610","p":"#262852","q":"#212129","r":"#2c2c36","s":"#282831","t":"#3ba3ff","u":"#8a5a32","v":"#77504f","w":"#7c512d","x":"#694426","y":"#f4f4f4","z":"#9aa3ad","A":"#24242c","B":"#dcdcdc","C":"#b9b9b9","D":"#1a1a20","E":"#141418","F":"#26262f","G":"#1b1b21","H":"#338eff","I":"#2972b3","J":"#3593e6","K":"#2d7cc2","L":"#121010"},"S":0.875,"hd":1,"ojos":[],"cara":null},"gCami":{"rows":["...............aaaaaaaaaaaaaa...............",".............aaaaaaaaaaaaaaaaaa.............",".............aabbbcbbbcbbbcbbaa.............","...........aacbbbcbbbcbbbcbbbcbaa...........","...........aabbbcbddcbbbddbbcbbaa...........","..........aabbbcbbddbbbcddbcbbbcaa..........","..........aabbcbbbcbbbcbbbcbbbcbaa..........",".........aabbcbbbcbbbcbbbcbbbcbbbaa.........",".........aabcbbbcbbbcbbbcbbbcbbbcaa.........","........aabcbbbcbbbcbbbcbbbcbbbcbbaa........","........aaedbbbffffffffffffffbbbghaa........","........aaedbbffffffffffffffffbbghaa........","........aabbbbfffijffffffijfffbbbbaa........","........aabbbbffijjjffffijjjffbbbbaa........","........aabbbbffjjjjffffjjjjffbbbbaa........","........aabbbbffjjjffffffjjjffbbbbaa........","........aaedkkllllffmmmmffllllkkghaa........","........aaedkklllfffmmmmffflllkkghaa........","........aabbbbffffnnffffnnffffbbbbaa........","........aabbbbffffnnnffnnnffffbbbbaa........","........aabbbbfffffnnnnnnfffffbbbbaa........","........aabbbbffffffnnnnffffffbbbbaa........","........aaedbboffffffffffffffobbghaa........",".......aaaedbboooffffffffffooobbghaaa.......",".......aapbbbboooooooooooooooobbbbqaa.......","......aapobbbboooooooooooooooobbbbrqaa......","......aapobbbboooooooooooooooobbbbrqaa......","......aapobbbbooqooooooooooqoobbbbrqaa......","......aapoddbboooooooooooooooobbddrqaa......","......aapoddbboooooooooooooooobbddrqaa......","......aasfbbbbttttttttttttttttbbbbuvaa......","......aasffbbbttttttttttttttttbbbfuvaa......","......aasfffooooooooooooooooooooffuvaa......","......aasfffooqooooooooooooooqooffuvaa......","......aasfffooowooooooooooooooooffuvaa......","......aasfffooooooooooooooooooooffuvaa......","......aasfffttttttttttttttttttttffuvaa......","......aaufffttttttttttttttttttttffuvaa......","......aavuuuoooooooooooooooooooouuuvaa......",".......aavvvroqooooooooooooooqorvvvaa.......",".......aaaaaxxxxxxxxxxxxxxxxxxxxaaaaa.......",".........aaaaxxxxxxxxxxxxxxxxxxaaaa.........","...........aaayyzyyyaaaayyzyyyaaa...........","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","............aaAtBtCDaaaaAtBtCDaa............","............aaAtBtCDaaaaAtBtCDaa............","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","............aayyzyyyaaaayyzyyyaa............","...........aaayyyyyyaaaayyyyyyaaa...........","..........aaaEEEEEEEaaaaEEEEEEEaaa..........","..........aaEEEEEEEEaaaaEEEEEEEEaa.........."],"pal":{"a":"#16161e","b":"#211f27","c":"#1a1c52","d":"#4a4756","e":"#403f6e","f":"#f0c9a8","g":"#43404d","h":"#383641","i":"#fff4ea","j":"#2a1a14","k":"#f2c94c","l":"#f2949a","m":"#e3a98a","n":"#b8434a","o":"#2c2c36","p":"#262852","q":"#212129","r":"#282831","s":"#ceafb4","t":"#3ba3ff","u":"#d8b597","v":"#b69980","w":"#24242c","x":"#1a1a20","y":"#26262f","z":"#1b1b21","A":"#338eff","B":"#2972b3","C":"#3593e6","D":"#2d7cc2","E":"#121010"},"S":0.875,"hd":1,"ojos":[[18,12,"i"],[19,12,"i"],[18,13,"i"],[19,13,"i"],[26,12,"i"],[27,12,"i"],[26,13,"i"],[27,13,"i"]],"cara":{"L":[18,19,12,13],"R":[26,27,12,13],"boca":[18,25,18],"piel":"i"}}};
@@ -3349,7 +4192,7 @@ function draw(){
   const x0=Math.max(XL,Math.floor(cx/T)),y0=Math.max(YT,Math.floor(cy/T)),x1=Math.min(W-1,Math.ceil((cx+vw)/T)),y1=Math.min(H-1,Math.ceil((cy+vh)/T));
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!p2&&y>=HB)continue;if(p2&&(x<SA.x0-1||x>SA.x1+1||y<SA.y0-1||y>SA.y1+1))continue;tile(x,y,map[y][x]);}
   if(p2){ctx.save();ctx.beginPath();ctx.rect((SA.x0-1)*T,(SA.y0-1)*T,(SA.x1-SA.x0+3)*T,(SA.y1-SA.y0+3)*T);ctx.clip();}else{const L=DESP.lane;ctx.save();ctx.beginPath();ctx.rect(XL*T,YT*T,(W-XL)*T,(HB-YT)*T);ctx.rect(L.x0*T,L.y0*T,(L.x1-L.x0+1)*T,(L.y1-L.y0+1)*T);ctx.clip()}
-  if(SA===PISO2)drawPiso2();else if(SA===CASINO){drawCasino();drawCasinoTemp();drawFiesta()}else if(SA===EXTE)drawExterior();else{drawEscalera(ESC1,'sube');drawEscalera(ESC3,'sube','▲ CASINO');drawExteriorArriba();drawDespacho();drawTableroMundo();drawSimMundo();drawTV();drawTemporada()}
+  if(SA===PISO2)drawPiso2();else if(SA===CASINO){drawCasino();drawCasinoTemp();drawFiesta()}else if(SA===EXTE)drawExterior();else{drawEscalera(ESC1,'sube');drawEscalera(ESC3,'sube','▲ CASINO');drawExteriorArriba();drawDespacho();drawTableroMundo();drawSimMundo();drawTV();drawTemporada();drawMundo12()}
   // letreros
   ctx.font='bold 11px system-ui';ctx.textAlign='center';
   ctx.fillStyle='rgba(255,255,255,.55)';
@@ -3359,9 +4202,9 @@ function draw(){
   drawDemarcaciones();drawInvMuebles();drawVAS();drawEntrada();drawPanol();drawAndenes();drawCubiscan();for(const c of CAMIONES)drawCamion(c);
   // entidades ordenadas por y
   const ents=[];
-  ents.push({y:(CART.y+.95)*T,d:drawMostrador});
+  ents.push({y:(CART.y+.95)*T,d:drawMostrador});for(const d of ents12())ents.push(d);
   for(const p of PEAT)ents.push({y:p.y,d:()=>persona(p.x,p.y,p.c,p.face,Math.sin(p.sw)*3)});
-  const drawNPC_=n=>{if(n.yenny){drawYenny(n.x,n.y,0,'base');drawYenny(n.x,n.y,0,'frente');ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('Yenny',n.x,n.y-30);return}if(n.id==='tecnico'&&TEC.monta){drawYenny(n.x,n.y,TEC.alza,'base');pixelArt(aniDe(n,SPRITES.tec),n.x,n.y-TEC.alza-6);drawYenny(n.x,n.y,TEC.alza,'frente');return}if(n.grua){drawGrua(n);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(n.nombre,n.x,n.y-34);return}if(n.id==='jefeRecepcion'&&(ENOJO.dur>0||n.molesto>0)){pixelArt(aniDe(n,SPRITES.jefeEnojo,'enojo'),n.x+Math.sin(tiempo*60)*1.5,n.y+Math.cos(tiempo*47)*.8);if(ENOJO.dur>0)drawEnojo(n);else{ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('💢',n.x+18,n.y-54)}}else if(n.dibujo)pixelArt(aniDe(n,SPRITES[n.dibujo]),n.x+(n.ax||0),n.y-(n.ay||0)-(INB[n.id]&&INB[n.id].ruta.length?Math.abs(Math.sin(INB[n.id].bob))*2:0));else if(n.chofer&&n.look)drawChofer(n);else persona(n.x,n.y,n,{x:0,y:1},0);
+  const drawNPC_=n=>{if(drawNPC14(n))return;if(n.yenny){drawYenny(n.x,n.y,0,'base');drawYenny(n.x,n.y,0,'frente');ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('Yenny',n.x,n.y-30);return}if(n.id==='tecnico'&&TEC.monta){drawYenny(n.x,n.y,TEC.alza,'base');pixelArt(aniDe(n,SPRITES.tec),n.x,n.y-TEC.alza-6);drawYenny(n.x,n.y,TEC.alza,'frente');return}if(n.grua){drawGrua(n);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(n.nombre,n.x,n.y-34);return}if(n.id==='jefeRecepcion'&&(ENOJO.dur>0||n.molesto>0)){pixelArt(aniDe(n,SPRITES.jefeEnojo,'enojo'),n.x+Math.sin(tiempo*60)*1.5,n.y+Math.cos(tiempo*47)*.8);if(ENOJO.dur>0)drawEnojo(n);else{ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('💢',n.x+18,n.y-54)}}else if(n.dibujo)pixelArt(aniDe(n,SPRITES[n.dibujo]),n.x+(n.ax||0),n.y-(n.ay||0)-(INB[n.id]&&INB[n.id].ruta.length?Math.abs(Math.sin(INB[n.id].bob))*2:0));else if(n.chofer&&n.look)drawChofer(n);else persona(n.x,n.y,n,{x:0,y:1},0);
     ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';if(!TEC.burb.some(b=>b.n===n)&&!((REU.en[n.id]||(n.gruero&&REU.en[n.gruero]))&&REU.est==='charla')&&!(n.id==='tecnico'&&TEC.est!=='sentado')&&!(n.id==='jefeRecepcion'&&TEC.beso>0))ctx.fillText(n.nombre,n.x,n.y-(n.dibujo?({tec:44,prev:40,jefeRecepcion:42,encargado:48,inbC:42,inbP:40,cuad1:40,cuad2:40,cuad3:40}[n.dibujo]||(n.carro?-24:38)):26));
     if(INB[n.id]&&INB[n.id].susto>0){ctx.fillStyle='#7fd0ff';ctx.beginPath();ctx.arc(n.x+14,n.y-30+Math.sin(tiempo*8)*1.5,3,0,6.29);ctx.fill();ctx.beginPath();ctx.moveTo(n.x+11.3,n.y-31);ctx.lineTo(n.x+14,n.y-37);ctx.lineTo(n.x+16.7,n.y-31);ctx.fill()}
     if(n.pendiente){const b=Math.sin(tiempo*4)*2;ctx.fillStyle='#f5b72e';ctx.beginPath();ctx.arc(n.x,n.y-40+b,7,0,6.29);ctx.fill();ctx.fillStyle='#1a1300';ctx.font='bold 11px system-ui';ctx.fillText('?',n.x,n.y-36+b)}
@@ -3378,15 +4221,15 @@ function draw(){
   if(!P.transp)ents.push({y:TRANSP_LIBRE.y,d:()=>drawTranspaleta(TRANSP_LIBRE.x+16,TRANSP_LIBRE.y,{x:1,y:0},null,'Transpaleta libre')});
   else ents.push({y:P.y+(P.face.y>0?-.2:.2),d:()=>drawTranspaleta(P.x-P.face.x*12,P.y+6-P.face.y*12,P.face,P.tcajas)});
   if(!P.grua)ents.push({y:GRUA_LIBRE.y,d:()=>{drawGruaGen(GRUA_LIBRE.x,GRUA_LIBRE.y,GRUA_LIBRE.dir||{x:0,y:-1},null,'#7ac943',{casco:'#2b2f36',ropa:'#2b2f36',piel:'#2b2f36'},false);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#b6f28a';ctx.fillText('Grúa libre',GRUA_LIBRE.x,GRUA_LIBRE.y-34)}});
-  if(P.grua)ents.push({y:P.y,d:()=>{ctx.globalAlpha=P.inv>0&&Math.floor(P.inv*20)%2?.5:1;drawGruaGen(P.x,P.y,P.face,P.carga,'#7ac943',null,true);ctx.globalAlpha=1}});
+  if(P.grua)ents.push({y:P.y,d:()=>{ctx.globalAlpha=P.inv>0&&Math.floor(P.inv*20)%2?.5:1;drawGruaGen(P.x,P.y,P.face,P.carga,'#7ac943',choferJugador(),true);ctx.globalAlpha=1}});
   else ents.push({y:P.y+.05,d:()=>{if(P.carga==='muestra'){const by=P.y-10;ctx.fillStyle='#b8894f';ctx.fillRect(P.x-8,by,16,12);ctx.fillStyle=P.mItem.col;ctx.fillRect(P.x-8,by,16,3);ctx.fillStyle='#ffd166';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('M',P.x,by+11)}
     drawCargaInv();
     if(P.carga==='caja'){const by=P.y-10;ctx.fillStyle='#b8894f';ctx.fillRect(P.x-8,by,16,12);ctx.fillStyle='#e8e2d0';ctx.fillRect(P.x-1,by,2,12);ctx.strokeStyle='#16161e';ctx.lineWidth=1;ctx.strokeRect(P.x-8.5,by-.5,17,13)}
     if(P.scanT>0&&P.scanS){ctx.strokeStyle='rgba(255,60,60,'+(P.scanT*2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P.x,P.y-4);ctx.lineTo(P.scanS.x*T+16,P.scanS.y*T+14);ctx.stroke()}}});
-  if(!P.grua)ents.push({y:P.y,d:()=>persona(P.x,P.y,{ropa:'#2b5f8f',chaleco:'#ff8c1a',casco:'#f5d02e',piel:'#d9a77c'},P.face,P.swing,P.inv>0&&Math.floor(P.inv*20)%2?0.4:1)});
+  if(!P.grua&&!P.yenny&&!P.tpe)ents.push({y:P.y,d:()=>persona(P.x,P.y,ropaJugador(),P.face,P.swing,P.inv>0&&Math.floor(P.inv*20)%2?0.4:1)});
   ents.push({y:P.y+(P.face.y<0?-.2:.06),d:drawCarroPick});if(GER.est==='visita')ents.push({y:GER.y,d:drawGerente});
   ents.filter(e=>e.y>cy-140&&e.y<cy+vh+180).sort((a,b)=>a.y-b.y).forEach(e=>e.d());
-  drawReunion();drawFocos();drawCharlas();drawEmotes();drawRel();drawGorrosTemp();drawChispas();drawTec();
+  drawReunion();drawFocos();drawCharlas();drawEmotes();drawRel();drawGorrosTemp();drawOver12();drawChispas();drawTec();
   if(LASER){ctx.strokeStyle='rgba(255,40,60,'+(LASER.t*6)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(LASER.x1,LASER.y1);ctx.lineTo(LASER.x2,LASER.y2);ctx.stroke();ctx.strokeStyle='rgba(255,230,230,'+(LASER.t*6)+')';ctx.lineWidth=1;ctx.stroke()}
   // camión urgente: contenedor marcado
   if(EV.estado==='activo'){const u=UNIDADES.find(u=>u.n===EV.and);if(u){const a=.5+.5*Math.sin(tiempo*8);ctx.strokeStyle='rgba(255,60,60,'+a+')';ctx.lineWidth=3;ctx.strokeRect(u.x*T+1,1,3*T-2,4*T);ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#ff5a5a';ctx.fillText('¡URGENTE!',(u.x+1.5)*T,4.6*T)}}
@@ -3396,7 +4239,7 @@ function draw(){
   drawSimMsg();drawComiendo();drawLluvia(SA,cx,cy);drawCorte(SA);
   if(!p2){drawNoche();drawLuces(cx,cy);drawDespachoNoche();drawInvMarcas();drawPickMarcas()}
   ctx.restore();
-  drawSimPantalla();drawMusToast();drawTut();drawAviso();drawMinimapa();drawMJ();drawTactil();drawFps();
+  drawSimPantalla();drawMusToast();drawTut();drawAviso();drawHud12();drawMinimapa();drawMJ();drawTactil();drawFps();
 }
 
 let last=0;
@@ -3438,7 +4281,7 @@ pintarPartidas();
  if(CARAS.encargado){const c=CARAS.encargado,sh=v=>v.map((x,i)=>i<2?x-16:x);CARAS.encargadoP={};for(const k in c)CARAS.encargadoP[k]=Array.isArray(c[k])?sh(c[k]):c[k]}}
 initInb();initTactil();
 hud();
-window.__bodega={tcPulsar,musTick,musicaIniciar,salida,TEMB,TEMPS,temporada,empezarTemblor,esCyber,CANC_NAV,CANC_PAT,FONDA,menuCasino,OPC_FILAS,REL,relLineas,cumpleDe,corazones,abrirAmigos,REL_IDS,drawFiesta,CARRO,MENU_CASINO,CANCIONES,MUSF,cancionAct,PART,LAMPS,neblina,musPaso,RES,cerrarTurno,abrirPartida,leerCodigo,codPartida,PATIO,get PASO_N(){return PASO_N},MUS,musPaso,SPRITES,frameAni,ESC,FOCOS,PREV,TEC,CH,REU,PASEO,map,SLOTS,MAQ,TRANSP_LIBRE,UNIDADES,CAMIONES,CUBI,poner,itemPend,LOCK,bloqueo,radioDe,opcionTrabajo,comprar,abrirTienda,get tiendaAbierta(){return tiendaAbierta},TIENDA,EV,Q4,GRUA_LIBRE,BOSS_POS,ENOJO,INB,WORK,SLOTS,ENC,CICLO,P,Q,Q2,Q3,get ens(){return ens},NPCS,accion,golpe,update,spawn,get dialog(){return dialog},kills,zonaDe,ganarXP,Q5,VASJ,get PERDIDAS(){return PERDIDAS},get MJ(){return MJ},CHOFERES,drawChofer,vestirChofer,TC,TUT,OPC,FPS,abrirOpciones,ahorro,KPI,MZ,ritmo,porHora,comer,zonaMus,SIM,LUZ,GER,EV5,PE,empezarSimulacro,empezarCorte,empezarGerente,simPausa,lineasJefaInv,PICK,CLIMA,CAMD,DESP,empezarPedido,llueve,toggleMini,get MINI(){return MINI},get ULT_OBJ(){return ULT_OBJ},CASINO,ESC3,ESC4,MENU_CASINO,BRK,togglePaneles,get PANELES(){return PANELES},GB,GBR,enGBreak,RELOJ,DIARIO,REP,get SLOT(){return SLOT},entrar,nuevoDia,diario,abrirLibreta,cercaPanol,subirRep,get AVISO(){return AVISO},pintarPartidas,mjKey,mjTap,opcionInv,lineasNPC};
+window.__bodega={MAQ15,huir14,enMaquina14,maquinasMov,PAME14,PAR14,Q14,INV14,CASA14,opcion14,crearQ14,bajarJ14,soltarVeh14,abrirConteo14,mjKey14,lineas14,YENNY_CASA,TEC_A_SALA,ubiCerca14,datos14,elegirPasillo14,GB_CHARLA,GRITOS,CHARLAS,relLineas,ENOJO,CH,SALUDO_SUP,DICHOS_SUP,DICHOS_JEFE,DICHOS_AZUL,GB,GB_ALT,guardar,CAR,BAT,DEV,PC,SELLOS,MICRO,PAX,FRAG,LIQ,CARGOS,MEDALLAS,abrirCarrera,abrirCurso,abrirDevol,abrirSello,empezarCaida,ZFRAG,SALA_BAT,MESON,CONT12,PARAD,velReloj,puedeAscender,ascender,opcionTrabajo,esFragil,nuevaGuia,choqueGrua,V12,MEDQ,tcPulsar,musTick,musicaIniciar,salida,TEMB,TEMPS,temporada,empezarTemblor,esCyber,CANC_NAV,CANC_PAT,FONDA,menuCasino,OPC_FILAS,REL,relLineas,cumpleDe,corazones,abrirAmigos,REL_IDS,drawFiesta,CARRO,MENU_CASINO,CANCIONES,MUSF,cancionAct,PART,LAMPS,neblina,musPaso,RES,cerrarTurno,abrirPartida,leerCodigo,codPartida,PATIO,get PASO_N(){return PASO_N},MUS,musPaso,SPRITES,frameAni,ESC,FOCOS,PREV,TEC,CH,REU,PASEO,map,SLOTS,MAQ,TRANSP_LIBRE,UNIDADES,CAMIONES,CUBI,poner,itemPend,LOCK,bloqueo,radioDe,opcionTrabajo,comprar,abrirTienda,get tiendaAbierta(){return tiendaAbierta},TIENDA,EV,Q4,GRUA_LIBRE,BOSS_POS,ENOJO,INB,WORK,SLOTS,ENC,CICLO,P,Q,Q2,Q3,get ens(){return ens},NPCS,accion,golpe,update,spawn,get dialog(){return dialog},kills,zonaDe,ganarXP,Q5,VASJ,get PERDIDAS(){return PERDIDAS},get MJ(){return MJ},CHOFERES,drawChofer,vestirChofer,TC,TUT,OPC,FPS,abrirOpciones,ahorro,KPI,MZ,ritmo,porHora,comer,zonaMus,SIM,LUZ,GER,EV5,PE,empezarSimulacro,empezarCorte,empezarGerente,simPausa,lineasJefaInv,PICK,CLIMA,CAMD,DESP,empezarPedido,llueve,toggleMini,get MINI(){return MINI},get ULT_OBJ(){return ULT_OBJ},CASINO,ESC3,ESC4,MENU_CASINO,BRK,togglePaneles,get PANELES(){return PANELES},GB,GBR,enGBreak,RELOJ,DIARIO,REP,get SLOT(){return SLOT},entrar,nuevoDia,diario,abrirLibreta,cercaPanol,subirRep,get AVISO(){return AVISO},pintarPartidas,mjKey,mjTap,opcionInv,lineasNPC};
 })();
 </script>
 </body>
