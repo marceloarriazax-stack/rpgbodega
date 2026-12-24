@@ -897,7 +897,7 @@ function opcionTrabajo(){const _t14=opcion14();if(_t14)return _t14;const _t=opci
     if(Math.hypot(TRANSP_LIBRE.x-P.x,TRANSP_LIBRE.y-P.y)<70)return {t:'dejar la transpaleta',f:()=>{P.transp=false}};
     return {t:'',info:'Con la transpaleta: carga cajas en la puerta de un contenedor',f:()=>{}}}
   if(Math.hypot(TRANSP_LIBRE.x-P.x,TRANSP_LIBRE.y-P.y)<46&&!P.carga)return {t:'tomar la transpaleta',f:()=>{P.transp=true;P.tcajas=null;SFX.caja()}};
-  if(Math.hypot(GRUA_LIBRE.x-P.x,GRUA_LIBRE.y-P.y)<48&&!P.carga&&!P.transp)return CAR.lic?{t:'subirte a la grúa',f:()=>{BAT.carga=false;P.grua=true;P.x=GRUA_LIBRE.x;P.y=GRUA_LIBRE.y;SFX.claxon()}}:{t:'',info:'Necesitas licencia de grúa: habla con la prevencionista en la oficina',f:()=>{txt.push({x:P.x,y:P.y-40,s:'Sin licencia de grúa',c:'#f5b72e',t:1.2})}};
+  if(Math.hypot(GRUA_LIBRE.x-P.x,GRUA_LIBRE.y-P.y)<48&&!P.carga&&!P.transp)return CAR.lic?{t:'subirte a la grúa',f:()=>{BAT.carga=false;P.grua=true;P.x=GRUA_LIBRE.x;P.y=GRUA_LIBRE.y;SFX.claxon()}}:{t:'',info:'Necesitas licencia de grúa: habla con el prevencionista en la oficina',f:()=>{txt.push({x:P.x,y:P.y-40,s:'Sin licencia de grúa',c:'#f5b72e',t:1.2})}};
   if(P.carga==='caja'){const it=P.cItem,u=unidadDe(P.cAnd);const s=slotCerca(s=>unidadDe(s.and)===u&&((s.item===it&&s.est==='cargando'&&s.n<CAP)||s.est==='vacio'));
     if(s)return {t:'dejar la caja de '+it.nom+' en el pallet',f:()=>{P.carga=null;P.cItem=null;SFX.caja();poner(s,it,1);diario('descarga');
       if(s.est==='completo')premio(3,4,'¡Pallet completo!');else premio(1,1,'Caja')}};return null}
@@ -969,6 +969,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
   if(k==='l'&&!MJ&&!dialog&&!tiendaAbierta){abrirLibreta();return}
   if(k==='c'&&!MJ&&!dialog&&!tiendaAbierta){abrirAmigos();return}
   if(k==='r'&&!MJ&&!dialog&&!tiendaAbierta){abrirCarrera();return}
+  if(k==='i'&&!MJ&&!dialog&&!tiendaAbierta){abrirMente17();return}
   if(MJ){mjKey(k);return}
   if(tiendaAbierta){if(k>='1'&&k<='9')comprar(+k-1);else if(k==='e'||k==='escape'||k==='enter')cerrarTienda();return}
   if(k==='e'||(dialog&&(k===' '||k==='enter')))accion();
@@ -2480,15 +2481,14 @@ function drawAcceso(){const yF=YF*T;
 function updArco(dt){ARCO.cd-=dt;ARCO.t-=dt;const g=NPCS.find(m=>m.id==='guardia');if(!g)return;const ax=(ENT.arco.x+.5)*T,ay=(ENT.arco.y+.5)*T;
   if(ARCO.cd<=0&&Math.abs(P.x-ax)<14&&Math.abs(P.y-ay)<16){ARCO.cd=4;ARCO.t=1.2;const ok=Math.random()<.8;ARCO.ok=ok;
     burbuja(g,ok?'¡Bip! Todo en orden, pase.':'¡Piiip! A ver… ah, son las llaves. Pase no más.',2.4);if(typeof SFX!=='undefined'&&SFX.caja)SFX.caja()}}
-function updTec(dt){updEsc(dt);updArco(dt);updAcceso(dt);updBreak(dt);if((BRK.w&&BRK.w.n.id==='tecnico')||enGBreak('tecnico')||enGBreak('jefeRecepcion')||enGBreak('prevencionista'))return;const n=tecN(),pv=NPCS.find(m=>m.id==='prevencionista'),jf=NPCS.find(m=>m.id==='jefeRecepcion');if(!n)return;
-  for(const b of TEC.burb)b.t-=dt;TEC.burb=TEC.burb.filter(b=>b.t>0);
+function updTec(dt){updEsc(dt);updArco(dt);updAcceso(dt);updBreak(dt);for(const b of TEC.burb)b.t-=dt;TEC.burb=TEC.burb.filter(b=>b.t>0);if((BRK.w&&BRK.w.n.id==='tecnico')||enGBreak('tecnico')||enGBreak('jefeRecepcion')||enGBreak('prevencionista'))return;const n=tecN(),pv=NPCS.find(m=>m.id==='prevencionista'),jf=NPCS.find(m=>m.id==='jefeRecepcion');if(!n)return;
   n.ay=0;n.ax=0;if(pv){pv.ay=0;pv.ax=0}if(jf)jf.molesto=Math.max(0,(jf.molesto||0)-dt);
   if(TEC.risa>0){TEC.risa-=dt;const b=Math.abs(Math.sin(tiempo*18))*3;n.ay=b;if(pv&&TEC.est==='talla')pv.ay=Math.abs(Math.sin(tiempo*16+1))*3}
   const hablando=dialog&&dialog.nombre==='Técnico';
   if(TEC.rep&&!hablando&&updReparar(dt,n))return;
   if(TEC.est==='sentado'){if(hablando)return;TEC.t-=dt;if(TEC.t>0)return;
     if(Math.random()<.38&&REU.est==='nada'){TEC.rep=elegirReparo();TEC.est='ida_rep';tecIr(TEC.rep.ruta);return}
-    if(Math.random()<.55||REU.est!=='nada'||PASEO.est!=='casa'){TEC.est='ida_talla';tecIr([[5.65,12.35]])}else{TEC.est='ida_jefe';tecIr(RUTA_JEFE)}return}
+    if(PIA.est!=='oficina'&&(REU.est!=='nada'||PASEO.est!=='casa')){TEC.t=20;return}if(PIA.est==='oficina'&&(Math.random()<.55||REU.est!=='nada'||PASEO.est!=='casa')){TEC.est='ida_talla';tecIr([[5.65,12.35]])}else{TEC.est='ida_jefe';tecIr(RUTA_JEFE)}return}
   if(TEC.est==='ida_talla'||TEC.est==='ida_jefe'||TEC.est==='vuelta'){if(hablando)return;const vel=TEC.est==='vuelta'&&TEC.huye?95:60;
     if(caminar(TEC.w,dt,vel)){
       if(TEC.est==='vuelta'){TEC.est='sentado';TEC.huye=false;TEC.t=18+Math.random()*16;n.x=TEC.casa.x;n.y=TEC.casa.y;return}
@@ -2661,7 +2661,7 @@ function updPaseo(dt){const j=nId('jefeRecepcion');if(!j)return;if((BRK.w&&BRK.w
   const hablando=dialog&&dialog.npc===j;
   if(PASEO.est==='casa'){if(hablando)return;PASEO.t-=dt;if(PASEO.t>0)return;
     if(REU.est!=='nada'||ENOJO.dur>0||TEC.est==='jefe'||TEC.est==='ida_jefe'||EV.estado==='activo'){PASEO.t=5;return}
-    const ops=NPCS.filter(m=>!enGBreak(m.id)&&(PASEO_ESC[m.id]||(m.cuad&&PASEO_ESC.cuad))&&(OFI[m.id]||accesible(m))&&!(m.id==='tecnico'&&TEC.est!=='sentado'));
+    const ops=NPCS.filter(m=>!enGBreak(m.id)&&(PASEO_ESC[m.id]||(m.cuad&&PASEO_ESC.cuad))&&(OFI[m.id]||accesible(m))&&!(m.id==='tecnico'&&TEC.est!=='sentado')&&!(m.id==='prevencionista'&&PIA.est!=='oficina'));
     const fav=ops.filter(m=>m.id==='recepcion');const m=fav.length&&Math.random()<.35?fav[0]:ops[Math.floor(Math.random()*ops.length)];
     if(!m){PASEO.t=6;return}
     PASEO.obj=m;PASEO.reintento=0;PASEO.ida=rutaPaseo(m);PASEO.w={n:j,ruta:PASEO.ida.map(([x,y])=>({x,y})),dir:{x:0,y:1},bob:0};PASEO.est='ida';PASEO.dur=0;
@@ -3036,7 +3036,7 @@ function sacudon(){if(TEMB.est!=='sismo')return {x:0,y:0};const a=Math.min(1,(4.
 function updTemblor(dt){if(TEMB.est==='sismo'){TEMB.t+=dt;vibrar(30);
     if(Math.random()<dt*6){const r=TEMB.racks[rnd(TEMB.racks.length)];if(r)partPolvo(r.x+(Math.random()-.5)*40,r.y,2)}
     if(TEMB.t>=4.5){TEMB.est='evac';SIM.tipo='temblor';empezarSimulacro()}}
-  else if(TEMB.est==='evac'&&SIM.est==='nada'){TEMB.est='revisar';SIM.tipo=null;AVISO={s:'Revisa los racks',sub:'La prevencionista pide pasar junto a los 3 racks marcados en amarillo',t:4,c:'#ffd166'}}
+  else if(TEMB.est==='evac'&&SIM.est==='nada'){TEMB.est='revisar';SIM.tipo=null;AVISO={s:'Revisa los racks',sub:'El prevencionista pide pasar junto a los 3 racks marcados en amarillo',t:4,c:'#ffd166'}}
   else if(TEMB.est==='revisar'&&!enPiso2()){const r=TEMB.racks.find(r=>!r.ok&&Math.hypot(P.x-r.x,P.y-r.y)<1.3*T);if(r){r.ok=true;SFX.bip();txt.push({x:r.x,y:r.y-30,s:'Rack revisado ✓',c:'#3fb950',t:1.4});
       if(TEMB.racks.every(q=>q.ok)){TEMB.est='nada';P.coins+=25;ganarXP(20);subirAmi('prevencionista',8);AVISO={s:'Racks revisados',sub:'Todo firme después del temblor · +25 monedas',t:3.5,c:'#3fb950'};SFX.nivel();guardar()}}}}
 function opcionTemp(){if(P.grua||P.transp||P.carga)return null;
@@ -3094,7 +3094,7 @@ function drawTemporada(){const tm=temporada();
   if(TEMB.est!=='nada')for(const r of TEMB.racks){if(r.ok)continue;if(TEMB.est==='revisar'){const a=.5+.5*Math.sin(tiempo*5);ctx.strokeStyle='rgba(245,197,24,'+a+')';ctx.lineWidth=3;ctx.strokeRect(r.x-26,r.y-30,52,48)}
     const fall=TEMB.est==='sismo'?Math.min(1,TEMB.t/3):1;for(let k=0;k<3;k++){const bx=r.x-14+k*12,by=r.y-40+fall*40+k%2*4;ctx.fillStyle='#b8894f';ctx.fillRect(bx,by,11,9);ctx.fillStyle='#e8e2d0';ctx.fillRect(bx+4,by,2,9)}}}
 function drawGorrosTemp(){if(temporada()!=='navidad')return;const cid=cumpleDe(RELOJ.dia);
-  for(const n of NPCS){if(!(n.dibujo||n.grua||REL_SPR[n.id])||n.yenny||n.carro&&!n.dibujo)continue;if(Math.abs(n.x-P.x)>vw||Math.abs(n.y-P.y)>vh)continue;const id=relId(n);if(id&&id===cid)continue;
+  for(const n of NPCS){if(!(n.dibujo||n.grua||REL_SPR[n.id])||n.yenny||n.carro&&!n.dibujo)continue;if(Math.abs(n.x-P.x)>vw||Math.abs(n.y-P.y)>vh)continue;const id=relId(n);if(id&&id===cid)continue;if(conCasco17(n))continue;
     const x=n.x,y=topeDe(n)+3;ctx.fillStyle='#d62828';ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.lineTo(x+9,y-10);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-8,y-1,16,3);ctx.beginPath();ctx.arc(x+10,y-10,2.6,0,6.29);ctx.fill()}}
 function drawCasinoTemp(){const tm=temporada();if(tm==='navidad'){arbolito(-21.3*T,53.8*T,1.1);const r=rondaAS();if(RELOJ.dia===diaOnce(r)&&horaOnce()){regalitos(-21.3*T,54.5*T);
     const t='ONCE NAVIDEÑA · AMIGO SECRETO';ctx.font='bold 12px system-ui';ctx.textAlign='center';const w=ctx.measureText(t).width+20,tx=-17.5*T,ty=54.55*T;ctx.fillStyle='rgba(38,128,58,.92)';rr(tx-w/2,ty-14,w,22,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,tx,ty+2)}}
@@ -3239,7 +3239,7 @@ function empezarCaida(){const libres=PASILLOS_X.map((x,i)=>({x,i})).filter(o=>!L
   const o=libres[rnd(libres.length)],y=Math.random()<.5?27+Math.random()*3:36+Math.random()*3;
   PC.est='recoger';PC.x=o.x*T;PC.y=y*T;PC.pas='ABCDEFGHI'[o.i];PC.k=keyRack(PC.x);LOCK[PC.k]='caido';PC.t=0;
   PC.cajas=[];for(let i=0;i<7;i++)PC.cajas.push({x:PC.x+(Math.random()-.5)*34,y:PC.y+(i-3)*13+(Math.random()-.5)*10,rot:Math.random()*.8-.4,rota:Math.random()<.25,ok:false});
-  retumbo();SFX.caja();AVISO={s:'¡Se cayó un pallet en el pasillo '+PC.pas+'!',sub:'Recoge las cajas y avisa a la prevencionista',t:4,c:'#ff8c1a'};return true}
+  retumbo();SFX.caja();AVISO={s:'¡Se cayó un pallet en el pasillo '+PC.pas+'!',sub:'Recoge las cajas y avisa al prevencionista',t:4,c:'#ff8c1a'};return true}
 function finCaida(){if(PC.k&&LOCK[PC.k]==='caido')delete LOCK[PC.k];PC.est='nada';PC.cajas=[];PC.dia=RELOJ.dia}
 function reportarCaida(){const rotas=PC.cajas.filter(c=>c.rota).length;finCaida();diario('caido');premio(15,10,'Pasillo '+PC.pas+' reabierto ✓','#3fb950');
   if(rotas)txt.push({x:P.x,y:P.y-62,s:rotas+' caja'+(rotas>1?'s':'')+' a merma',c:'#ff8c1a',t:2});guardar()}
@@ -3296,7 +3296,7 @@ function updRama12(dt){
     if(PC.sale&&h>=PC.h&&h<PC.h+1.5&&SIM.est==='nada'&&TEMB.est==='nada'&&!AVISO&&!MJ){if(empezarCaida())PC.dia=RELOJ.dia}}
   if(PC.est==='recoger'||PC.est==='reportar'){PC.t+=dt;
     if(PC.est==='recoger'&&!P.grua&&!P.transp)for(const c of PC.cajas)if(!c.ok&&Math.hypot(c.x-P.x,c.y-P.y)<22){c.ok=true;SFX.caja();txt.push({x:c.x,y:c.y-20,s:c.rota?'Caja dañada':'+1 caja',c:c.rota?'#ff8c1a':'#e9eef5',t:.9})}
-    if(PC.est==='recoger'&&PC.cajas.every(c=>c.ok)){PC.est='reportar';AVISO={s:'Cajas recogidas',sub:'Avisa a la prevencionista para reabrir el pasillo '+PC.pas,t:3.5,c:'#3fb950'}}
+    if(PC.est==='recoger'&&PC.cajas.every(c=>c.ok)){PC.est='reportar';AVISO={s:'Cajas recogidas',sub:'Avisa al prevencionista para reabrir el pasillo '+PC.pas,t:3.5,c:'#3fb950'}}
     if(PC.t>420){finCaida()}}// si nadie lo atiende, el equipo lo limpia
   updMicro(dt)}
 function obj12(){if(P.grua&&BAT.v<=25)return {x:-18*T,y:24.5*T,n:'Sala de carga'};
@@ -3662,7 +3662,9 @@ function elegirPasillo14(yo){const otro=yo===PAR14.alt?PAR14.piso:PAR14.alt;
   const ops=PASILLOS_X.filter(x=>{const K=keyRack(x*T);if(LOCK[K])return false;if(enZona(P,K))return false;if(otro.ax===x)return false;if(Q14.estado==='activa'&&Q14.ax===x)return false;if(Q5.estado==='activa'&&Q5.ubis.some(u=>u.est!=='ok'&&Math.abs(u.sx+.5-x)<1.6))return false;if(PERDIDAS.some(b=>Math.abs(b.x/T-x)<2))return false;
     if(NPCS.some(n=>n.grua&&enZona(n,K)))return false;if(PC&&PC.k===K)return false;return true});
   return ops.length?ops[Math.floor(Math.random()*ops.length)]:null}
-function decirPar(n,s,dur,c){if(n&&cerca2(n.x,n.y,700))burbuja(n,s,dur||2.6,c||'#1f5130')}
+function decirPar(n,s,dur,c,rg,k){k=k||n&&n.id;if(!n||!cerca2(n.x,n.y,rg||700))return;// una sola escena a la vez: la más cercana al jugador
+  const d=Math.hypot(n.x-P.x,n.y-P.y),F=INV14.foco;if(F&&F.t>tiempo&&F.k!==k&&d>F.d&&k!=='prev')return;
+  INV14.foco={k,d,t:tiempo+(dur||2.6)+.6};burbuja(n,s,dur||2.6,c||'#1f5130',.01)}
 const SALIDA_PAME=['¡Dani, Fer! A buscar la Yenny, que hoy toca nivel 4.','¡Javi, Coni! Transpaleta y a contar piso, chiquillas.','Ya, equipo: conteo ciego, nada de mirar el sistema.','Vayan con calma y con el chaleco puesto, ¿ya?'];
 const CUENTA_ALT=['Nivel 4… 9, 10, 11…','¡Desde aquí se ve toda la bodega!','Fer, ¿me anotas 14?','Uy, aquí hay una caja abierta.','12, 13… ¡14! Listo.'];
 const CUENTA_PISO=['Saco el pallet… ¡ojo los pies!','8, 9, 10… ¿y esta etiqueta?','Coni, cuenta tú, que yo me pierdo.','Pallet afuera. ¡Cuenta rápido!','Lo guardo derechito, como nuevo.'];
@@ -3687,22 +3689,21 @@ function updPar(R,dt){const D=nId(R.d),S=nId(R.s);if(!D||!S)return;
   const casa=id=>CASA14[id];
   switch(R.est){
   case 'casa':{R.t-=dt;if(R.t>0)return;if(!turno14()||!vehLibre(R.veh)||(Q14.estado==='activa'&&Q14.tipo===R.tipo)){R.t=12;return}
-    R.est='brief';R.bt=0;R.sd=Math.random()<.5?1:-1;R.cnt=0;R.dif=0;return}
-  case 'brief':{const pm=nId('invPame');if(R.bt===0&&PAME14.est!=='casa'&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
-    const L=BRIEF14[R.tipo];const k=R.bk==null?(R.bk=Math.floor(Math.random()*L.length)):R.bk;const B=L[k];
-    if(at(.01))decirPar(pm,B[0].replace('{z}',R.sd>0?'la parte de arriba de los racks':'la parte de abajo de los racks'),2.6,'#6b3fa0');if(at(2.3))decirPar(D,B[1],2.2);if(at(4.4))decirPar(S,B[2],2.2);
-    if(R.bt<6.4)return;R.bk=null;
+    R.est='brief';R.bt=0;R.sd=Math.random()<.5?1:-1;R.cnt=0;R.dif=0;R.difs=[];R.bl=null;return}
+  case 'brief':{const pm=nId('invPame');if(R.bt===0&&(PAME14.est!=='casa'||JEFA16.charla||(INV14.conv&&INV14.conv.L.some(l=>l[0]==='invPame')))&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
+    const BL=R.bl||(R.bl=briefLineas14(R));BL.forEach((l,i)=>{if(at(.01+i*2.2))decirPar(nId(l[0]),l[1],2.4,l[0]==='invPame'?'#6b3fa0':'#1f5130',0,'casa')});
+    if(R.bt<R.bl.length*2.2+.2)return;R.bl=null;
     const v=nId(R.veh);if(!v){R.est='casa';R.t=15;return}const sx=v.x/T,sy=R.tipo==='alt'?v.y/T+1.15:v.y/T-.9;
     ruta14(R.wd,[[casa(R.d)[0],20.9]].concat(PIE_A_SALA,[[sx,26.8],[sx,sy]]));
     ruta14(R.ws,[[casa(R.s)[0],20.9]].concat(PIE_A_SALA,[[-16.4,26.8],[R.tipo==='alt'?-16.3:-16.9,R.tipo==='alt'?24.9:27.3]]));
     R.dD=0;R.dS=.9;R.lt=0;R.est='aSala';return}
   case 'aSala':{if(!pierna(62,62))return;const v=nId(R.veh);
-    if(!v){decirPar(D,R.tipo==='alt'?'¿Y la Yenny? Alguien se la llevó…':'¿Quién se llevó la transpaleta?',3);R.est='aCasa';R.lt=0;
+    if(!v){decirPar(D,R.tipo==='alt'?'¿Y la Yenny? Alguien se la llevó…':'¿Quién se llevó la transpaleta?',3,0,R.tipo);R.est='aCasa';R.lt=0;
       ruta14(R.wd,PIE_A_SALA.slice().reverse().concat([[casa(R.d)[0],20.9],casa(R.d)]));ruta14(R.ws,PIE_A_SALA.slice().reverse().concat([[casa(R.s)[0],20.9],casa(R.s)]));R.dD=1;R.dS=0;return}
     quitarVeh(R.veh);D._veh=R.tipo==='alt'?'yenny':'tpe';D._monta=true;D.x=v.x;D.y=v.y;R.wd.dir=v.dir?{x:v.dir.x,y:v.dir.y}:{x:0,y:1};R.alza=0;R.pal=0;
     if(R.sd>0){ruta14(R.wd,[[v.x/T,26.8]].concat(SALA_A_CRUCE,[[-6.9,32.45]]));ruta14(R.ws,[[S.x/T,26.8]].concat(SALA_A_CRUCE));R.dD=0;R.dS=1.4}
     else{ruta14(R.wd,[[v.x/T,26.8]].concat(SALA_A_CRUCE));ruta14(R.ws,[[S.x/T,26.8]].concat(SALA_A_CRUCE,[[-6.9,32.45]]));R.dD=1.6;R.dS=0}R.lt=0;R.est='aCruce';
-    decirPar(D,R.tipo==='alt'?'¡Arriba la Yenny!':'¡Transpaleta lista, vámonos!',2.4);return}
+    decirPar(D,R.tipo==='alt'?'¡Arriba la Yenny!':'¡Transpaleta lista, vámonos!',2.4,0,R.tipo);return}
   case 'aCruce':{if(!pierna(vD,vS))return;R.est='elegir';R.t=0;return}
   case 'elegir':{R.t-=dt;if(R.t>0)return;const ax=elegirPasillo14(R);if(ax==null){R.t=3;return}
     R.ax=ax;R.ultAx=ax;R.K=keyRack(ax*T);LOCK[R.K]='inv_'+R.tipo;const arriba=R.sd>0;
@@ -3710,11 +3711,9 @@ function updPar(R,dt){const D=nId(R.d),S=nId(R.s);if(!D||!S)return;
     ruta14(R.wd,[[ax,32.45],[ax,R.filas[0]+.5]]);ruta14(R.ws,[[ax+(arriba?-0.02:0.02),32.45],[ax,R.filas[0]+.5+1.65]]);if(arriba){R.dD=0;R.dS=1.1}else{R.dD=1.3;R.dS=0}R.lt=0;R.est='aFila';return}
   case 'aFila':{if(!R.wd.ruta.length&&R.ws.ruta.length&&R.dS<=0){const tg=R.ws.ruta[R.ws.ruta.length-1];if((S.y-D.y)*(tg.y-D.y)<0){const sg=S.y<D.y?-1:1;ruta14(R.ws,[[R.ax,D.y/T+sg*1.65]])}}
     if(!pierna(vD,vS))return;R.est='subir';R.t=0;if(R.tipo==='piso'){R.wd.dir={x:(R.k%2?-1:1),y:0}}return}
-  case 'subir':{if(R.tipo==='alt'){R.alza=Math.min(46,R.alza+dt*24);if(R.alza<46)return}else{R.pal=Math.min(1,R.pal+dt*.9);if(R.pal<1)return}
-    R.est='contar';R.t=6;decirPar(D,(R.tipo==='alt'?CUENTA_ALT:CUENTA_PISO)[Math.floor(Math.random()*5)],2.6);if(cerca2(D.x,D.y,420))SFX.bip();return}
-  case 'contar':{R.t-=dt;if(R.t>2.4&&R.t-dt<=2.4){const C=CHARLA14[R.tipo][Math.floor(Math.random()*CHARLA14[R.tipo].length)];decirPar(S,C[0],2.2);R.cr=C[1]}if(R.t>1.1&&R.t-dt<=1.1&&R.cr){decirPar(D,R.cr,1.8);R.cr=null}
-    if(R.t>0)return;const dif=Math.random()<.2;R.cnt++;if(dif)R.dif++;INV14.hoy.ubis++;INV14.total++;if(dif)INV14.hoy.dif++;else INV14.hoy.ok++;
-    const n=8+Math.floor(Math.random()*12);decirPar(S,dif?'Diferencia: faltan '+(1+Math.floor(Math.random()*3))+'. Se la reporto a la Pame.':'Cuadra: '+n+' cajas. ¡Siguiente!',2.6,dif?'#8a5a00':'#1f5130');
+  case 'subir':{if(R.visita)return;if(R.tipo==='alt'){R.alza=Math.min(46,R.alza+dt*24);if(R.alza<46)return}else{R.pal=Math.min(1,R.pal+dt*.9);if(R.pal<1)return}
+    R.est='contar';guionInicio14(R,D,S);if(cerca2(D.x,D.y,420))SFX.bip();return}
+  case 'contar':{R.t-=dt;guionPaso14(R,D,S,dt);if(R.t>0)return;const dif=R.g.dif;R.cnt++;if(dif){R.dif++;R.difs.push(R.g)}INV14.hoy.ubis++;INV14.total++;if(dif)INV14.hoy.dif++;else INV14.hoy.ok++;
     if(cerca2(D.x,D.y,420))(dif?SFX.alarma:SFX.moneda)();R.est='bajar';return}
   case 'bajar':{if(R.tipo==='alt'){R.alza=Math.max(0,R.alza-dt*28);if(R.alza>0)return}else{R.pal=Math.max(0,R.pal-dt*.9);if(R.pal>0)return}
     R.k++;if(R.k<R.filas.length){const f=R.filas[R.k];const hondo=R.sd>0?-1:1,sH=(S.y-D.y)*hondo>0;ruta14(R.wd,[[R.ax,f+.5]]);ruta14(R.ws,[[R.ax,f+.5+(sH?hondo:-hondo)*1.65]]);if(sH){R.dD=.8;R.dS=0}else{R.dD=0;R.dS=.6}R.lt=0;R.est='aFila';R.wd.dir={x:0,y:-R.sd};return}
@@ -3727,16 +3726,14 @@ function updPar(R,dt){const D=nId(R.d),S=nId(R.s);if(!D||!S)return;
   case 'aCarga':{// se baja y la deja cargando
     const c=R.tipo==='alt'?INV14.yCasa:INV14.tCasa;D._veh=null;D._monta=false;devolverVeh(R.veh);const v=nId(R.veh);v.x=c.x;v.y=c.y;if(v.tpe14)v.dir={x:-1,y:0};
     D.x=c.x/1;D.y=c.y+(R.tipo==='alt'?36:-30);if(R.tipo==='piso')D.y=c.y-30;
-    decirPar(S,R.tipo==='alt'?'Ronda lista. ¡A cargar la Yenny!':'Transpaleta enchufada. ¡Vamos a cuadrar con la Pame!',2.6);
+    decirPar(S,R.tipo==='alt'?'Ronda lista. ¡A cargar la Yenny!':'Transpaleta enchufada. ¡Vamos a cuadrar con la Pame!',2.6,0,R.tipo);
     const rp=REPORTE14[R.tipo];ruta14(R.wd,[[D.x/T,26.8]].concat(PIE_A_SALA.slice().reverse(),[[rp[0][0],20.9],rp[0]]));ruta14(R.ws,[[S.x/T,26.8]].concat(PIE_A_SALA.slice().reverse(),[[rp[1][0],20.9],rp[1]]));
     R.dD=.8;R.dS=0;R.lt=0;R.est='aCasa';return}
   case 'aCasa':{if(!pierna(62,62))return;if(R.vuelta){R.vuelta=false;R.est='casa';R.t=30+Math.random()*25;R.wd.dir={x:0,y:1};R.ws.dir={x:0,y:1};return}
     R.est='reporte';R.bt=0;return}
-  case 'reporte':{const pm=nId('invPame');if(R.bt===0&&PAME14.est!=='casa'&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
-    if(at(.01))decirPar(D,'Pame, pasillo '+(R.ultAx?pasL(R.ultAx):'listo')+': '+R.cnt+' ubicaciones'+(R.dif?', '+R.dif+(R.dif>1?' con diferencia.':' con diferencia.'):', todo cuadra.'),2.6);
-    if(at(2.5))decirPar(pm,R.dif?pick14(['Ya, las marco para recuento. ¡Buena pillada, chiquillas!','Diferencia anotada. El administrativo va a estar feliz… o no.']):pick14(['¡Bacán! Se lo paso al administrativo para su gráfico.','¡Así me gusta! Vayan por un café.','Impecable. Descansen un rato y salimos de nuevo.']),2.6,'#6b3fa0');
-    if(at(4.8))decirPar(S,pick14(['¡Gracias, jefa!','Voy por mi café.','A la próxima contamos más rápido.']),1.8);
-    if(R.bt<6)return;if(R.cnt){const a=nId('invAdm');if(a)decirPar(a,'¡Recibí el conteo del pasillo '+(R.ultAx?pasL(R.ultAx):'')+'! Actualizo el gráfico.',2.6,'#1e3a8a')}
+  case 'reporte':{const pm=nId('invPame');if(R.bt===0&&(PAME14.est!=='casa'||JEFA16.charla||(INV14.conv&&INV14.conv.L.some(l=>l[0]==='invPame')))&&(R.esp=(R.esp||0)+dt)<35)return;R.esp=0;const a0=R.bt;R.bt+=dt;const at=x=>a0<x&&R.bt>=x;
+    const RL=R.rl||(R.rl=reporteLineas14(R));RL.forEach((l,i)=>{if(at(.01+i*2.3))decirPar(nId(l[0]),l[1],2.5,l[0]==='invPame'?'#6b3fa0':l[0]==='jefaInv'?'#8a2a5a':'#1f5130',0,'casa')});
+    if(R.bt<RL.length*2.3+.3)return;R.rl=null;if(R.cnt){const a=nId('invAdm');if(a)decirPar(a,pick14(['¡Recibí el conteo del pasillo '+(R.ultAx?pasL(R.ultAx):'')+'! Actualizo el gráfico.','Pasillo '+(R.ultAx?pasL(R.ultAx):'')+' al sistema. La exactitud va en '+(INV14.hoy.ubis?Math.round(INV14.hoy.ok/INV14.hoy.ubis*100):100)+'%.']),2.6,'#1e3a8a')}
     ruta14(R.wd,[casa(R.d)]);ruta14(R.ws,[casa(R.s)]);R.dD=0;R.dS=.3;R.lt=0;R.vuelta=true;R.est='aCasa';return}}}
 // ---------- misión del jugador: ronda de apoyo ----------
 function mkUbi14(ax,fila,i,tipo){const q=Math.floor(Math.random()*PRODUCTOS.length);let oq;do oq=Math.floor(Math.random()*PRODUCTOS.length);while(oq===q);
@@ -3886,8 +3883,8 @@ function updRama14(dt){if(INV14.dia!==RELOJ.dia){INV14.dia=RELOJ.dia;INV14.hoy={
   for(const k in PAR14)updPar(PAR14[k],dt);updPame14(dt);
   INV14.saludoT=(INV14.saludoT||0)-dt;if(INV14.saludoT<=0&&!dialog&&!P.yenny&&!P.tpe){const libreN=n=>n.id==='invPame'?PAME14.est==='casa'&&![PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'):[PAR14.alt,PAR14.piso].some(R=>(R.d===n.id||R.s===n.id)&&R.est==='casa');const n=['invPame','invJavi','invConi','invDani','invFer'].map(nId).find(n=>n&&libreN(n)&&Math.hypot(n.x-P.x,n.y-P.y)<70);if(n){INV14.saludoT=30;decirPar(n,pick14(SALUDO14),2.6,n.id==='invPame'?'#6b3fa0':'#1f5130')}}
   // charla del equipo en casa y del administrativo
-  INV14.charlaT-=dt;if(INV14.charlaT<=0){INV14.charlaT=28+Math.random()*30;const enCasa=['invJavi','invConi','invDani','invFer'].map(nId).filter(n=>n&&Math.hypot(n.x-CASA14[n.id][0]*T,n.y-CASA14[n.id][1]*T)<8);
-    if(enCasa.length){const n=pick14(enCasa);decirPar(n,pick14(['¿Quién se comió mi yogur del refri?','Pame, ¿mañana contamos mermas?','La Yenny del técnico suena como licuadora.','Hoy cuadró todo. Sospechoso.','¿Alguien tiene un lápiz que funcione?','Me duelen los pies de tanto contar.']),2.6)}}
+  INV14.charlaT-=dt;if(INV14.charlaT<=0){INV14.charlaT=30+Math.random()*30;charlaCasa14()}
+  updCharla14(dt);
   INV14.admT-=dt;if(INV14.admT<=0){INV14.admT=35+Math.random()*35;const a=nId('invAdm');if(a)decirPar(a,pick14(['Actualizando el gráfico de pallets por hora…','Ritmo: '+ritmo()+' pallets/h. Meta: '+KPI.meta+'.','Exactitud de inventario: '+(INV14.hoy.ubis?Math.round(INV14.hoy.ok/INV14.hoy.ubis*100):100)+'%.','Otra planilla más. Amo las planillas.']),2.8,'#1e3a8a')}}
 // la Pame sale a revisar a las parejas mientras cuentan
 const PAME14={est:'casa',t:70,w:null,R:null,bt:0,lt:0};
@@ -3896,13 +3893,12 @@ function updPame14(dt){const pm=nId('invPame');if(!pm)return;const M=PAME14;if(!
   const mover=v=>{M.lt+=dt;const ox=pm.x,oy=pm.y;const r=caminar(M.w,dt,v);if(!libre(pm.x,pm.y,5)&&libre(ox,oy,5)){pm.x=ox;pm.y=oy;M.w.rev=(M.w.rev||0)+dt;if(M.w.rev>1.2&&M.w.ruta[0]){pm.x=M.w.ruta[0].x;pm.y=M.w.ruta[0].y;M.w.ruta.shift();M.w.rev=0}}else M.w.rev=0;
     if(Math.hypot(pm.x-(M.w.qx??pm.x),pm.y-(M.w.qy??pm.y))<.5)M.w.qt=(M.w.qt||0)+dt;else M.w.qt=0;M.w.qx=pm.x;M.w.qy=pm.y;if(M.w.qt>4){M.w.qt=0;M.w.fant=1.6}
     if(M.lt>120){const p=M.w.ruta[M.w.ruta.length-1];if(p){pm.x=p.x;pm.y=p.y}M.w.ruta=[];return true}return r};
-  if(M.est==='casa'){M.t-=dt;if(M.t>0)return;M.t=40;if(dialog&&dialog.npc===pm)return;if([PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'||(R.est==='casa'&&R.t<8)))return;
+  if(M.est==='casa'){M.t-=dt;if(M.t>0)return;M.t=40;if(dialog&&dialog.npc===pm)return;if([PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'||(R.est==='casa'&&R.t<8))||JEFA16.est!=='oficina')return;
     const R=[PAR14.alt,PAR14.piso].find(R=>R.ax!=null&&['aFila','subir','contar','bajar'].includes(R.est));if(!R)return;
     const xs=PASILLOS_X.filter(x=>!LOCK[keyRack(x*T)]&&x!==R.ax).sort((a,b)=>Math.abs(a-H[0])-Math.abs(b-H[0]));if(!xs.length)return;const xw=xs[0];
     const ex=R.ax+(xw<R.ax?-1.35:1.35);M.R=R;M.xw=xw;ruta14(M.w,[[H[0],19.5],[xw,20.9],[xw,33.05],[ex,33.15]]);M.lt=0;M.est='ida';decirPar(pm,'Voy a ver cómo van las chiquillas.',2.2,'#6b3fa0');return}
   if(M.est==='ida'){if(!mover(64))return;M.est='visita';M.bt=0;return}
-  if(M.est==='visita'){const a0=M.bt;M.bt+=dt;const at=x=>a0<x&&M.bt>=x;const V=M.v||(M.v=pick14(VISITA14));const R=M.R,quien=R&&nId(R.s);
-    if(at(.01))decirPar(pm,V[0],2.4,'#6b3fa0');if(at(2.4)&&quien)decirPar(quien,V[1],2.2);if(M.bt<5)return;M.v=null;
+  if(M.est==='visita'){if(M.bt===0&&M.R){if(M.R.est==='contar'&&(M.esp=(M.esp||0)+dt)<20)return;M.esp=0;M.R.visita=true}const a0=M.bt;M.bt+=dt;const at=x=>a0<x&&M.bt>=x;const R=M.R;const V=M.v||(M.v=visitaLineas14(R,'invPame'));V.forEach((l,i)=>{if(at(.01+i*2.3))decirPar(nId(l[0]),l[1],2.4,l[0]==='invPame'?'#6b3fa0':'#1f5130',0,R?R.tipo:'pame')});if(M.bt<V.length*2.3+.3)return;M.v=null;if(M.R)M.R.visita=false;
     ruta14(M.w,[[M.xw,33.05],[M.xw,20.9],[H[0],19.5],H]);M.lt=0;M.est='vuelta';return}
   if(M.est==='vuelta'){if(!mover(64))return;pm.x=H[0]*T;pm.y=H[1]*T;M.est='casa';M.t=120+Math.random()*80;M.w.dir={x:0,y:1}}}
 function datos14(){return {q:Q14,hoy:INV14.hoy,dia:INV14.dia,total:INV14.total}}
@@ -3934,6 +3930,413 @@ function maquinasMov(dt){const L=[],nuevo=new Map();
 function huir14(e){if(e.t==='madre')return null;let best=null,bd=1e9;for(const m of MAQ15.lista){const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<m.r&&d<bd){bd=d;best=m}}
   if(!best)return null;const d=Math.max(1,bd);return {x:(e.x-best.x)/d,y:(e.y-best.y)/d}}
 function cercaMaquina15(x,y){return MAQ15.lista.some(m=>Math.hypot(x-m.x,y-m.y)<m.r+60)}
+
+/* ---------- RAMA 16: diálogos coherentes del equipo de inventario y visitas de la jefa de inventario ---------- */
+const NOMC16={invPame:'Pame',invJavi:'Javi',invConi:'Coni',invDani:'Dani',invFer:'Fer'};
+const col16=id=>id==='invPame'?'#6b3fa0':id==='jefaInv'?'#8a2a5a':id==='invAdm'?'#1e3a8a':'#1f5130';
+const rnd16=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const fmt16=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+const exact16=()=>INV14.hoy.ubis?Math.round(INV14.hoy.ok/INV14.hoy.ubis*100):100;
+const hora16=()=>Math.floor(((RELOJ.min%1440)+1440)%1440/60);
+const noche16=()=>{const h=hora16();return h>=22||h<6};
+const datos16=()=>({ubis:INV14.hoy.ubis,ok:INV14.hoy.ok,dif:INV14.hoy.dif,ex:exact16()});
+// ---------- guiones de conteo: lo que dice una lo responde la otra, con los mismos números ----------
+// D = quien va en la máquina (Dani en la Yenny, Javi en la transpaleta) · S = quien va a pie (Fer con la tablet, Coni contando)
+const GUION_ALT={
+  llega:[[['D','Llegué al {cod}. Hay {prod}.'],['S','Anotado. Cuenta tranquila, yo no te digo nada.']],
+    [['D','Arriba en el {cod}. Esto es {prod}.'],['S','Conteo ciego: dime cuánto ves.']],
+    [['S','Ubicación {k} de {tot}: el {cod}.'],['D','Estoy arriba. Producto: {prod}.']],
+    [['D','{S}, estoy en el nivel 4 del {cod}.'],['S','Te veo. ¿Qué producto es?'],['D','Es {prod}. La etiqueta se lee bien.']],
+    [['S','Pasillo cerrado, nadie pasa. Dale, {D}.'],['D','Gracias. {cod}: {prod}.']],
+    [['D','Subí. Este es el {cod}, {prod}.'],['S','Ok. Tengo el número del sistema, pero me lo guardo.']]],
+  cuenta:[[['D','{a} adelante y {b} atrás. Total: {n}.']],[['D','Cuento {n} cajas. Lo repito: {n}.']],[['D','Tres corridas de cajas… me dan {n}.']],
+    [['D','Había cajas escondidas atrás. Total: {n}.']],[['D','{n}. Seguro, las conté dos veces.']]],
+  cuadra:[[['S','El sistema dice {sis}. ¡Cuadra!']],[['S','{sis} en el sistema. El {cod} queda cuadrado.']],[['S','Coincide con el sistema: {sis}. Una menos.']],[['S','¡Bien! {sis} y {sis}. Check verde en la tablet.']]],
+  falta:[[['S','Mmm, el sistema dice {sis}. Te {faltan} {d}.']],[['S','El sistema tiene {sis} y tú ves {n}. Diferencia de {d}.']],[['S','Debería haber {sis}. {Faltan} {d} {cajas} de {prod}.']]],
+  sobra:[[['S','El sistema dice {sis}. ¡Te {sobran} {d}!']],[['S','Raro: hay {n} y el sistema dice {sis}. {Sobran} {d}.']]],
+  recuentaF:[[['D','Recuento… sí, son {n}. No me equivoqué.'],['S','Lo marco para revisión. La Pame va a querer verlo.']],
+    [['D','Miro detrás de las cajas… nada. Son {n}.'],['S','Anotada la diferencia en el {cod}.']],
+    [['D','Cuento de nuevo: {n}. Confirmado.'],['S','Le saco foto a la etiqueta y seguimos.']]],
+  recuentaS:[[['D','Recuento: {n}. Alguien guardó de más acá.'],['S','Puede ser una caja de otra ubicación. Lo marco.']],
+    [['D','Confirmado: {n}, y todas dicen {prod}.'],['S','Entonces las ingresaron mal. Anotado.']]],
+  extra:[[['D','¡Qué bonito cuando cuadra!']],[['D','Etiquetas derechitas, así da gusto.']],[['D','Este rack lo ordenó alguien con cariño.']]],
+  sigue:[[['S','Baja despacito. Vamos a la siguiente.']],[['D','Bajando. ¿Cuál sigue?'],['S','La que está más adentro. {Quedan} {rest}.']],[['S','{Quedan} {rest} en este pasillo.']]],
+  ultima:[[['S','Esa era la última del pasillo {L}. ¡Bajamos!']],[['D','Listo el pasillo {L}. Bajo y vamos a cargar la Yenny.']]]};
+const GUION_PISO={
+  llega:[[['D','Saco el pallet del {cod}. ¡Ojo los pies!'],['S','Afuera. Producto: {prod}.']],
+    [['S','Ubicación {k} de {tot}: el {cod}.'],['D','Pallet afuera. Cuenta tú, {S}.']],
+    [['D','{cod}: sale el pallet de {prod}.'],['S','Despacito, que viene alto.']],
+    [['S','{D}, el {cod} es este.'],['D','Lo saco. Producto: {prod}.']],
+    [['D','Pallet de {prod} afuera.'],['S','Gracias. Ahora no me hables, que cuento.']]],
+  cuenta:[[['S','{a} por un lado y {b} por el otro. Total: {n}.']],[['S','Cuento {n} cajas de {prod}.']],[['S','Doy la vuelta al pallet… {n} cajas.']],[['S','Me dan {n}. Las conté dos veces.']]],
+  cuadra:[[['D','En el sistema hay {sis}. ¡Cuadra!']],[['D','La pistola marca {sis}. Perfecto.']],[['D','{sis} en el sistema. Lo guardo como estaba.']]],
+  falta:[[['D','El sistema dice {sis}. {Faltan} {d}.']],[['D','Uy, la pistola dice {sis}. Nos {faltan} {d} {cajas}.']]],
+  sobra:[[['D','El sistema dice {sis}. {Sobran} {d}.']],[['D','{Hay} {d} de más: la pistola dice {sis}.']]],
+  recuentaF:[[['S','Recuento por si acaso… {n}. Seguro.'],['D','Anoto la diferencia. Quizás salieron en un pedido.']],
+    [['S','Miro debajo del film… nada. Son {n}.'],['D','Diferencia en el {cod}. Va para el reporte.']]],
+  recuentaS:[[['S','Recuento: {n}, y todas dicen {prod}.'],['D','Alguien las ingresó mal. Lo anoto.']],
+    [['S','Son {n}. Hay cajas que no son de este pallet.'],['D','Las anoto y la Pame ve de dónde vienen.']]],
+  extra:[[['D','¡Cuadra! Esto merece un bocinazo.']],[['S','Pallet bien armado, así da gusto.']],[['D','Así me gusta, sin sorpresas.']]],
+  sigue:[[['D','Lo guardo derechito. Siguiente.']],[['S','Vamos a la que sigue. {Quedan} {rest}.']],[['D','Pallet adentro. ¿Cuál sigue?'],['S','La de más allá. {Quedan} {rest}.']]],
+  ultima:[[['S','Última del pasillo {L}. ¡Listo!']],[['D','Pasillo {L} terminado. Vamos a enchufar la transpaleta.']]]};
+const PASO16=2;// segundos entre línea y línea
+function guionInicio14(R,D,S){const alt=R.tipo==='alt',f=R.filas[R.k],q=Math.floor(Math.random()*PRODUCTOS.length);
+  const sis=rnd16(8,20),dif=Math.random()<.2;let n=sis;if(dif)n=Math.random()<.75?sis-rnd16(1,3):sis+rnd16(1,2);
+  const cod=pasL(R.ax)+'-'+String(f).padStart(2,'0')+'-'+(alt?'04':'01');
+  const o={cod,prod:PRODUCTOS[q][0].toLowerCase(),n,sis,d:Math.abs(sis-n),a:Math.ceil(n/2),b:n-Math.ceil(n/2),k:R.k+1,tot:R.filas.length,rest:R.filas.length-R.k-1,Quedan:R.filas.length-R.k-1===1?'Queda':'Quedan',D:NOMC16[R.d],S:NOMC16[R.s],L:pasL(R.ax)};
+  const u=o.d===1;Object.assign(o,{faltan:u?'falta':'faltan',Faltan:u?'Falta':'Faltan',sobran:u?'sobra':'sobran',Sobran:u?'Sobra':'Sobran',cajas:u?'caja':'cajas',Hay:'Hay'});const G=alt?GUION_ALT:GUION_PISO,L=[];const add=k=>{for(const [w,t] of pick14(G[k]))L.push([w==='D'?R.d:R.s,fmt16(t,o)])};
+  add('llega');add('cuenta');if(dif){const falta=n<sis;add(falta?'falta':'sobra');add(falta?'recuentaF':'recuentaS')}else{add('cuadra');if(Math.random()<.35)add('extra')}
+  add(R.k===R.filas.length-1?'ultima':'sigue');
+  R.g={dif,falta:n<sis,cod,prod:o.prod,n,sis,d:o.d,L,i:0,tt:0};R.t=(L.length-1)*PASO16+2.2}
+function guionPaso14(R,D,S,dt){const g=R.g;if(!g)return;if(INV14.foco&&INV14.foco.k==='prev'&&INV14.foco.t>tiempo){R.t+=dt;return}g.tt+=dt;while(g.i<g.L.length&&g.tt>=g.i*PASO16){const [id,s]=g.L[g.i];decirPar(nId(id),s,PASO16+.15,col16(id),400,R.tipo);g.i++}}
+// ---------- instrucciones de la Pame antes de salir ----------
+const BRIEF16={alt:['Dani, Fer: ronda en altura, nivel 4. Tres ubicaciones.','Equipo de altura: conteo con la Yenny. Pasillo cerrado antes de subir.','Dani arriba y Fer abajo con la tablet. Conteo ciego, como siempre.','Chiquillas, toca altura. La Yenny está cargada en la sala.'],
+  piso:['Javi, Coni: ronda de piso, tres ubicaciones. Saquen pallet por pallet.','Equipo de piso: transpaleta y a contar el nivel 1.','Coni cuenta y Javi maneja. Despacito con la transpaleta.','Chiquillas de piso: tres pallets y vuelven a contarme.']};
+const RESP16={alt:{D:['¡Voy por la Yenny!','Arnés puesto, ¿ya?','Arriba no se corre, ya sé.','Yo subo, como siempre.'],S:['Llevo los conos y la tablet.','Yo cierro el pasillo.','Tablet cargada al cien.','Yo vigilo abajo.']},
+  piso:{D:['¡Transpaleta lista en un minuto!','¿Despacito? Ya, despacito.','Yo manejo, ella cuenta.','Vamos, que hoy ando rápida.'],S:['Lentes limpios, vamos.','Yo anoto todo.','Conteo ciego: no miro nada.','Llevo la pistola y el lápiz.']}};
+function briefLineas14(R){const H=datos16(),L=[['invPame',pick14(BRIEF16[R.tipo])]];
+  const r=Math.random();
+  if(R.ultDif&&r<.5)L.push(['invPame','La ronda pasada hubo una diferencia en el '+R.ultDif.cod+'. Si ven algo raro, me avisan altiro.']);
+  else if(r<.75){L.push(['invPame',!H.ubis?'Es la primera ronda del día, así que con calma.':H.dif?'Llevamos '+H.ubis+' ubicaciones y '+H.dif+(H.dif===1?' diferencia':' diferencias')+' hoy. Ojo con eso.':'Llevamos '+H.ubis+' ubicaciones y todo cuadra. Sigamos así.'])}
+  else if(noche16())L.push(['invPame','De noche hay menos grúas. Aprovechemos, pero sin correr.']);
+  L.push([R.d,pick14(RESP16[R.tipo].D)]);L.push([R.s,pick14(RESP16[R.tipo].S)]);
+  if((JEFA16.est==='conPame'||JEFA16.est==='mira')&&JEFA16.jl&&Math.random()<.7)L.push(['jefaInv',pick14(['Las estoy mirando, chiquillas. ¡Éxito!','Cuenten tranquilas, que la rapidez no sirve si no cuadra.','Me avisan cómo les fue, ¿ya?'])]);
+  return L}
+// ---------- reporte a la Pame al volver ----------
+function reporteLineas14(R){const L=[],Ln=R.ultAx?pasL(R.ultAx):'?',difs=R.difs||[];
+  if(!R.cnt){L.push([R.s,'Pame, no alcanzamos a contar. El pasillo estaba ocupado.']);L.push(['invPame','No pasa nada. Salen de nuevo en un rato.']);return L}
+  if(!difs.length){L.push([R.s,pick14(['Pame, pasillo '+Ln+' listo: '+R.cnt+' ubicaciones y todas cuadran.','Pasillo '+Ln+': '+R.cnt+' de '+R.cnt+' cuadradas, Pame.','Volvimos. Pasillo '+Ln+' perfecto, '+R.cnt+' ubicaciones sin diferencias.'])]);
+    L.push(['invPame',pick14(['¡Excelente! Ese pasillo queda limpio.','Así me gusta. Se lo paso al administrativo.','Bien, chiquillas. Tómense un agüita.','Perfecto. Una preocupación menos para fin de mes.'])])}
+  else{const g=difs[0];L.push([R.s,'Pame, pasillo '+Ln+': '+R.cnt+' ubicaciones, '+difs.length+' con diferencia.']);
+    L.push([R.d,'En el '+g.cod+' '+(g.falta?(g.d===1?'falta ':'faltan '):(g.d===1?'sobra ':'sobran '))+g.d+(g.d===1?' caja':' cajas')+' de '+g.prod+'.']);
+    L.push(['invPame',g.falta?pick14(['Ya. Reviso si salieron en un pedido sin descontar.','Ok, lo cruzo con los despachos de hoy.','Lo dejo marcado para reconteo. Gracias por avisar.']):pick14(['Seguro las guardaron en otra ubicación. Lo reviso.','Ok, busco de dónde vienen esas cajas.','Eso huele a recepción apurada. Lo reviso con ellos.'])])}
+  if((JEFA16.est==='conPame'||JEFA16.est==='mira')&&JEFA16.jl)L.push(['jefaInv',difs.length?pick14(['Buen ojo, chiquillas. Mejor pillarla ahora que a fin de mes.','Bien que la anotaron con foto. Así se investiga.']):pick14(['¡Bien! Así cerramos el mes tranquilas.','Se nota el orden. Felicitaciones al equipo.'])]);
+  L.push([R.d,R.tipo==='alt'?pick14(['La Yenny quedó cargando.','Un agüita y seguimos.','¡Vamos por otra cuando diga, Pame!']):pick14(['La transpaleta quedó enchufada.','Un agüita y seguimos.','¡Lista para la otra!'])]);
+  R.ultDif=difs[0]||null;return L}
+// ---------- la Pame visita a una pareja ----------
+function visitaLineas14(R,quien){if(!R)return [[quien,'¿Y las chiquillas? Ya se fueron.']];const o={cnt:R.cnt,tot:(R.filas||[1,1,1]).length,L:R.ax?pasL(R.ax):'?'};const L=[];
+  L.push([quien,pick14(['¿Cómo va, chiquillas?','Vengo a ver cómo van.','¿Todo bien por acá?'])]);
+  L.push([R.s,!R.cnt?'Recién partimos, vamos en la primera del pasillo '+o.L+'.':R.dif?'Vamos '+R.cnt+' de '+o.tot+' y ya pillamos una diferencia.':'Vamos '+R.cnt+' de '+o.tot+' y todo cuadra.']);
+  L.push([quien,R.dif?'Bien que la pillaron. Al volver me la muestran.':pick14(['Sigan así. Y el pasillo bien cerrado.','Perfecto. Cuidado con las grúas al salir.','¡Bien! Las espero para el reporte.'])]);
+  if(Math.random()<.5)L.push(R.tipo==='alt'?[R.d,pick14(['¡Hola desde arriba, Pame!','Desde acá se ve que el pasillo C está desordenado.'])]:[R.d,pick14(['¿Nos trajo café?','La transpaleta anda impeque, Pame.'])]);
+  return L}
+// ---------- conversaciones del equipo cuando están en su puesto ----------
+const CHARLAS16=[
+  {l:[['invJavi','Coni, ¿viste que cambiaron las ruedas de la transpaleta?'],['invConi','Sí, ahora no suena. Ya no te vamos a escuchar venir.'],['invJavi','Esa es la idea.']]},
+  {l:[['invDani','Fer, mañana me toca a mí abajo con la tablet.'],['invFer','Ni lo sueñes, a ti te encanta la altura.'],['invDani','Ya, me convenciste.']]},
+  {l:[['invPame','Chiquillas, el administrativo dice que vamos en {ex}% de exactitud.'],['invConi','¡Es por mis lentes morados!'],['invPame','Y porque cuentas dos veces, Coni.']],c:H=>H.ubis>0},
+  {l:[['invFer','¿Alguien tiene un cargador para la tablet?'],['invJavi','Tengo uno, pero es del celular.'],['invFer','Sirve igual, gracias.']]},
+  {l:[['invPame','¿Se acuerdan de la diferencia del mes pasado?'],['invDani','¿La de los peluches que estaban en otro pasillo?'],['invPame','Esa misma. Por eso contamos a ciegas.']]},
+  {l:[['invConi','Dani, ¿cómo se ve la bodega desde el nivel 4?'],['invDani','Como un Tetris gigante.'],['invConi','Algún día subo. Algún día.']]},
+  {l:[['invJavi','Pame, ¿podemos poner música en la transpaleta?'],['invPame','Cuando el prevencionista lo apruebe.'],['invJavi','O sea, nunca.']]},
+  {l:[['invFer','Hoy llevamos {ubis} ubicaciones contadas.'],['invDani','¿Y cuántas cuadraron?'],['invFer','{ok}. Las otras las está revisando la Pame.']],c:H=>H.dif>0},
+  {l:[['invFer','Hoy llevamos {ubis} ubicaciones, y todas cuadran.'],['invDani','¿Todas? ¡Récord!'],['invFer','No lo digas fuerte, que se arruina.']],c:H=>H.ubis>2&&!H.dif},
+  {l:[['invPame','Equipo: si ven una grúa, se detienen y esperan.'],['invJavi','Sí, Pame. Aunque sea la del Nacho.'],['invPame','Sobre todo si es la del Nacho.']]},
+  {l:[['invConi','Encontré una caja de velas en el pasillo de los cojines.'],['invPame','Para eso hacemos conteo cíclico. Bien, Coni.']]},
+  {l:[['invDani','Fer, hoy tus rizos están más grandes.'],['invFer','Es la humedad de la bodega, ya te dije.'],['invDani','Te quedan bien igual.']]},
+  {l:[['invJavi','¿Alguien va al carrito de la Rojita?'],['invConi','Yo, después de la ronda.'],['invJavi','Tráeme una sopaipilla, porfa.']]},
+  {l:[['invPame','La jefa de inventario quiere el informe antes del cierre.'],['invFer','Le mandamos el gráfico del administrativo.'],['invPame','Ese gráfico tiene más colores que mi polerón.']]},
+  {l:[['invConi','Javi, ¿por qué siempre manejas tú?'],['invJavi','Porque tú cuentas mejor.'],['invConi','Buena respuesta. Te salvaste.']]},
+  {l:[['invDani','Pame, la Yenny quedó con la batería a la mitad.'],['invPame','Que cargue entre rondas. Con menos de la mitad no se sube.'],['invDani','Anotado.']]},
+  {l:[['invFer','Coni, ¿me prestas los lentes para leer esta etiqueta?'],['invConi','Son de aumento, vas a ver todo gigante.'],['invFer','Mejor, así no me equivoco.']]},
+  {l:[['invJavi','Si cuadramos todo el día, ¿nos dan un premio?'],['invPame','Un aplauso del administrativo.'],['invConi','Eso vale oro.']]},
+  {l:[['invDani','De noche la bodega da un poco de miedo.'],['invFer','Son las ratas glitcheadas, tranquila.'],['invDani','Eso no me tranquiliza nada.']],c:()=>noche16()},
+  {l:[['invFer','Dani, cuando subas, no te asomes tanto.'],['invDani','Tengo el arnés, Fer.'],['invFer','Igual. Me pongo nerviosa.']]},
+  {l:[['invPame','¿Quién dejó la transpaleta sin enchufar ayer?'],['invJavi','Yo no fui… creo.'],['invPame','Javi.']]},
+  {l:[['invConi','Pame, ¿la diferencia que pillamos se arregló?'],['invPame','Sí. Las cajas habían salido en un pedido sin descontar.'],['invConi','¡Misterio resuelto!']],c:H=>H.dif>0},
+  {l:[['invPame','Buen día, equipo. Hoy cuento con ustedes.'],['invJavi','¡Buen día, Pame!'],['invDani','Yo ya traigo el café en la sangre.']],c:()=>{const h=hora16();return h>=7&&h<10}},
+  {l:[['invJavi','Ya casi cerramos el turno.'],['invPame','Antes del cierre, todo enchufado y las tablets cargando.'],['invFer','Sí, jefa.']],c:()=>{const h=hora16();return h===21||h===13||h===5}}];
+function libre14(id){const n=nId(id);if(!n||(dialog&&dialog.npc===n))return false;
+  if(id==='invPame')return PAME14.est==='casa'&&!JEFA16.charla&&![PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte'||(R.est==='casa'&&R.t<8));
+  const R=[PAR14.alt,PAR14.piso].find(R=>R.d===id||R.s===id);return !!R&&R.est==='casa'&&R.t>8}
+function charlaCasa14(){if(INV14.conv)return;const H=datos16();const ops=CHARLAS16.filter(c=>(!c.c||c.c(H))&&c.l.every(([id])=>libre14(id))&&c!==INV14.ultConv);
+  if(!ops.length)return;const c=pick14(ops);INV14.ultConv=c;INV14.conv={L:c.l.map(([id,s])=>[id,fmt16(s,H)]),i:0,t:0}}
+function updCharla14(dt){const C=INV14.conv;if(!C)return;C.t-=dt;if(C.t>0)return;if(C.i>=C.L.length){INV14.conv=null;return}
+  const [id,s]=C.L[C.i];if(!libre14(id)){INV14.conv=null;return}decirPar(nId(id),s,2.5,col16(id),0,'casa');C.i++;C.t=2.5}
+// ---------- más saludos al pasar ----------
+SALUDO14.push('¡Hola! Si ves un pallet chueco, avísanos.','¿Vienes por una ronda? La Pame anda con ganas.','¡Ey! Hoy la exactitud va bien, toca madera.','¡Buenas! Ojo con la transpaleta, que es silenciosa.');
+// ---------- lo que dicen al hablarles (tecla E) ----------
+const DLG16={
+  invJavi:{casa:['La transpaleta eléctrica es mi Fórmula 1. Si la sacas, la dejas cargando, ¿ya?','Yo manejo y la Coni cuenta. Equipo perfecto.','Contar en piso es sacar el pallet, contar y guardarlo derechito. Fácil, hasta que el pallet viene mal armado.','Si ves un pallet chueco en el rack, avísame. Me da alergia.','La Pame es buena jefa: nos reta poco y nos trae café.','Mi sueño es una transpaleta con luces de colores.','Hoy el equipo lleva {ubis} ubicaciones. ¡Y la mitad las saqué yo!','¿Sabías que la transpaleta tiene bocina? No la uso… mucho.'],
+    fuera:['Voy apurada, la Coni está contando.','No pases por detrás de la transpaleta, ¿ya?','Estamos en el pasillo {L}: vamos {cnt} de {tot}.','Si te quedas, mírame si viene una grúa.']},
+  invConi:{casa:['Conteo ciego: no miro el sistema hasta tener mi número. Así no me engaño.','Si me da distinto, cuento de nuevo. Si me da distinto otra vez, llamo a la Pame.','Una vez encontré un peluche dentro de una caja de almohadas. Se fue a VAS, obvio.','Hoy la exactitud va en {ex}%. Yo quiero cerrar en cien.','Javi maneja rápido, pero nunca ha chocado. Toco madera.','Mis lentes son morados porque los negros se perdían en el rack.','Una etiqueta chueca me arruina el día. Literal.'],
+    fuera:['Shh, que pierdo la cuenta.','Estamos en el pasillo {L}. Ahora no puedo conversar, estoy contando.','Vamos {cnt} de {tot}. Ya casi.','Conteo ciego: no miro el sistema hasta el final.']},
+  invDani:{casa:['Antes de subir, la Fer cierra el pasillo con conos. Sin conos no subo.','Arriba se siente el aire de los ventiladores del techo. Es mi spa.','La Yenny sube despacio a propósito. Paciencia.','Una vez vi desde arriba al jefe de recepción comiéndose un completo a escondidas.','Si cuadra, la Fer pone un check verde. Si no, una carita triste.','Mis trenzas tienen coletas verdes, para combinar con el uniforme.','La Yenny del técnico es la otra. La nuestra tiene la cinta verde.'],
+    fuera:['Estoy en el nivel 4 del pasillo {L}. ¡Hola desde arriba!','No muevas nada, que estoy arriba.','Vamos {cnt} de {tot}. Desde aquí se ve toda la bodega.','Habla con la Fer, que ella tiene la tablet.']},
+  invFer:{casa:['Yo tengo el número del sistema en la tablet, pero no se lo digo a la Dani hasta que cuente. Esa es la gracia.','Cuando hay diferencia, la anoto con foto de la etiqueta. La Pame la revisa después.','Llevo la cuenta: la Dani se equivoca menos que el sistema.','Si te toca una ronda en altura con la Pame, cierra el pasillo antes de subir.','Soy la vigía del equipo. Con el cintillo amarillo no me pierdo nunca.','¿Mis rizos? Pura humedad de bodega.'],
+    fuera:['Pasillo {L} cerrado: Yenny arriba. Da la vuelta, porfa.','Vamos {cnt} de {tot} ubicaciones.','Anotando en la tablet. Ahora no puedo conversar mucho.','Nadie pasa cuando la Yenny está arriba. Ni tú.']},
+  invPame:['Las chiquillas van volando hoy. El administrativo ya me pidió el informe, obvio.','Si ves a la Dani arriba de la Yenny, no le hables, que pierde la cuenta.','Mi regla: conteo ciego. Si miras el sistema, te mientes a ti mismo.','Hoy llevamos {ubis} ubicaciones y {dif} con diferencia. El administrativo ya tiene el gráfico.','La jefa de inventario baja de vez en cuando a ver cómo vamos. Hay que tener todo ordenado.','Si una diferencia aparece dos veces en el mismo lugar, ahí hay algo raro. Ahí investigo.','El conteo cíclico es contar un poquito todos los días, así a fin de mes no hay sorpresas.','Javi y Coni en piso, Dani y Fer en altura. No las cambio por nada.'],
+  invAdm:['Este gráfico de torta dice que casi todas las diferencias son por etiquetas mal puestas.','Mi planilla tiene 14 pestañas. La 15 es para ordenar las otras 14.','Cuando la exactitud baja del 95%, la jefa de inventario me llama. Hoy vamos en {ex}%.','Las chiquillas me pasan los conteos y yo los subo al sistema. Ellas cuentan, yo grafico.','Si me pillas sin graficar, es porque estoy haciendo una evaluación.','Los lentes me los compré para ver mejor los decimales.','Hice un gráfico de cuántos cafés se toma el jefe por turno. Va al alza.','Este tatuaje es un gráfico de barras. Mentira. O no.']};
+const _l16=lineas14;lineas14=function(n){const id=n.id;if(!DLG16[id])return _l16(n);const H=datos16();
+  const R=[PAR14.alt,PAR14.piso].find(R=>R.d===id||R.s===id);
+  if(R){const fuera=R.est!=='casa',o=Object.assign({L:R.ax?pasL(R.ax):pasL(R.ultAx||PASILLOS_X[0]),cnt:R.cnt||0,tot:(R.filas||[1,1,1]).length},H);
+    let ops=DLG16[id][fuera?'fuera':'casa'];if(fuera&&!R.ax)ops=ops.filter(s=>!s.includes('{L}'));if(!fuera&&!H.ubis)ops=ops.filter(s=>!s.includes('{ubis}'));return {l:[fmt16(pick14(ops),o)]}}
+  if(id==='invPame'){if(Q14.estado!=='nada'||Q14.espera<=0)return _l16(n);const out=[PAR14.alt,PAR14.piso].find(R=>R.ax!=null);
+    const l=[fmt16(pick14(DLG16.invPame.filter(s=>H.ubis||!s.includes('{ubis}'))),H)];if(out)l.push('Ahora '+NOMC16[out.d]+' y '+NOMC16[out.s]+' están contando en el pasillo '+pasL(out.ax)+'.');return {l}}
+  if(id==='invAdm'){const r=_l16(n);if(r&&r.l&&r.l.length>=3)r.l[2]='Inventario: '+H.ubis+' ubicaciones contadas hoy, exactitud del '+H.ex+'%. '+fmt16(pick14(DLG16.invAdm),H);return r}
+  return _l16(n)};
+// ---------- la jefa de inventario baja de vez en cuando a ver la operación ----------
+const JEFA16={est:'oficina',t:150+Math.random()*90,w:null,R:null,bt:0,lt:0,v:null,charla:false,jl:false,veces:0};
+const JEFA_CASA16=[9.6,49.35];
+const SALE16=['Voy a bajar a ver cómo va el conteo.','Bajo un rato a inventario, ya vuelvo.','Voy a mirar la operación en terreno.'];
+function jefaPame16(){const H=datos16(),L=[];
+  L.push(['jefaInv',pick14(['Hola, Pame. ¿Cómo va el equipo hoy?','Pame, vine a ver cómo vamos.','¿Cómo va el conteo, Pame?'])]);
+  if(!H.ubis)L.push(['invPame','Recién partimos. Todavía no hay ubicaciones cerradas.']);
+  else L.push(['invPame','Llevamos '+H.ubis+' ubicaciones: '+H.ok+' cuadran'+(H.dif?' y '+H.dif+' con diferencia.':'.')]);
+  if(H.dif){L.push(['jefaInv',pick14(['¿Y las diferencias de qué son?','¿Ya sabes de dónde salen esas diferencias?'])]);
+    L.push(['invPame',pick14(['Casi todas por etiquetas mal puestas en recepción.','Una salió en un pedido sin descontar. La otra la estoy revisando.','Las estoy cruzando con los despachos de hoy.'])]);
+    L.push(['jefaInv',pick14(['Bien. Quiero el detalle antes del cierre.','Ok. Si se repite en el mismo pasillo, me avisas.'])])}
+  else if(H.ubis)L.push(['jefaInv',pick14(['¡Excelente! Exactitud del '+H.ex+'%. Así da gusto.','Perfecto. Sigan con ese ritmo.'])]);
+  else L.push(['jefaInv','Bien. Lo importante es contar con calma.']);
+  const out=[PAR14.alt,PAR14.piso].find(R=>R.ax!=null&&['aFila','subir','contar','bajar'].includes(R.est));
+  if(out)L.push(['invPame',NOMC16[out.d]+' y '+NOMC16[out.s]+' están en el pasillo '+pasL(out.ax)+'. ¿Quiere ir a verlas?']),L.push(['jefaInv','Sí, paso a saludarlas.']);
+  else L.push(['jefaInv',pick14(['Me quedo un rato mirando.','Voy a darme una vuelta y subo.'])]);
+  return {L,R:out||null}}
+function jefaPareja16(R){const tot=(R.filas||[1,1,1]).length,L=[];
+  L.push(['jefaInv',pick14(['¡Hola, chiquillas! Vengo a mirar.','Hola, equipo. ¿Cómo va?'])]);
+  L.push([R.s,'Hola, jefa. Vamos '+R.cnt+' de '+tot+' en el pasillo '+pasL(R.ax)+'.']);
+  const g=(R.difs||[])[0];
+  if(g){L.push(['jefaInv','¿Ya pillaron alguna diferencia?']);L.push([R.d,'Sí, en el '+g.cod+(g.falta?(g.d===1?' falta ':' faltan '):(g.d===1?' sobra ':' sobran '))+g.d+(g.d===1?' caja':' cajas')+'. Ya la confirmamos.']);L.push(['jefaInv','Bien. Mejor pillarla ahora que a fin de mes.'])}
+  else L.push(['jefaInv',pick14(['Se nota el orden. Sigan así.','Pasillo cerrado y conos puestos. Así me gusta.','Cuenten tranquilas, no me miren a mí.'])]);
+  L.push(R.tipo==='alt'?[R.d,pick14(['¡Hola, jefa! Ahora subo a la que sigue.','Jefa, hasta ahora todo cuadra en este pasillo.'])]:[R.d,pick14(['Jefa, ¿quiere manejar la transpaleta?','¡Hola, jefa! Saque una foto para el informe.'])]);
+  if(R.tipo==='alt'&&L[L.length-1][0]===R.d)L.push(['jefaInv',pick14(['Bien, Dani. Arriba con el arnés puesto.','Sigan nomás, yo miro desde acá.'])]);
+  return L}
+function updJefa16(dt){const j=nId('jefaInv');if(!j)return;const M=JEFA16;if(!M.w)M.w=nw14(j);M.w.n=j;
+  const mover=v=>{M.lt+=dt;const ox=j.x,oy=j.y;const r=caminar(M.w,dt,v);if(!libre(j.x,j.y,5)&&libre(ox,oy,5)){j.x=ox;j.y=oy;M.w.rev=(M.w.rev||0)+dt;if(M.w.rev>1.2&&M.w.ruta[0]){j.x=M.w.ruta[0].x;j.y=M.w.ruta[0].y;M.w.ruta.shift();M.w.rev=0}}else M.w.rev=0;
+    if(Math.hypot(j.x-(M.w.qx??j.x),j.y-(M.w.qy??j.y))<.5)M.w.qt=(M.w.qt||0)+dt;else M.w.qt=0;M.w.qx=j.x;M.w.qy=j.y;if(M.w.qt>4){M.w.qt=0;M.w.fant=1.6}
+    if(M.w.dir)j.face={x:M.w.dir.x,y:M.w.dir.y};
+    if(M.lt>150){const p=M.w.ruta[M.w.ruta.length-1];if(p){j.x=p.x;j.y=p.y}M.w.ruta=[];return true}return r};
+  const hablar=(L,paso,k)=>{const a0=M.bt;M.bt+=dt;L.forEach((l,i)=>{if(a0<.01+i*paso&&M.bt>=.01+i*paso)decirPar(nId(l[0]),l[1],paso+.15,col16(l[0]),0,k)});return M.bt>=L.length*paso+.3};
+  const volver=desde=>{ruta14(M.w,desde.concat([[1.5,20.9],[-2.5,20.4],[-2.5,11.5],[-1.7,11.5]]));M.lt=0;M.est='vuelta'};
+  switch(M.est){
+  case 'oficina':{M.t-=dt;if(M.t>0)return;M.t=20;
+    if(Q5.estado==='activa'||(esFinMes()&&Q5.gdia!==RELOJ.dia)||(BRK.w&&BRK.w.n===j)||(dialog&&dialog.npc===j)||Math.hypot(P.x-j.x,P.y-j.y)<60||SIM.est!=='nada')return;
+    ruta14(M.w,[[9.6,50.2],[2.6,54.5]]);M.lt=0;M.est='bajaP2';decirPar(j,pick14(SALE16),2.4,col16('jefaInv'));return}
+  case 'bajaP2':{if(!mover(60))return;j.x=(ESC1.x-.7)*T;j.y=(ESC1.y+1.5)*T;ruta14(M.w,[[-2.5,11.5],[-2.5,20.4],[1.5,20.9],[34.5,20.9],[34.5,20.35]]);M.lt=0;M.est='ida';return}
+  case 'ida':{if(!mover(64))return;j.face={x:0,y:-1};M.est='conPame';M.bt=0;M.v=null;M.esp=0;M.jl=false;return}
+  case 'conPame':{if(M.bt===0){const ocupada=PAME14.est!=='casa'||[PAR14.alt,PAR14.piso].some(R=>R.est==='brief'||R.est==='reporte');if(ocupada&&(M.esp+=dt)<45){M.jl=true;return}M.jl=false;M.charla=true;M.v=jefaPame16();M.R=M.v.R}
+    if(!hablar(M.v.L,2.4,'casa'))return;M.charla=false;M.bt=0;M.jl=true;const R=M.R;
+    if(R&&R.ax!=null&&['aFila','subir','contar','bajar'].includes(R.est)){const xs=PASILLOS_X.filter(x=>!LOCK[keyRack(x*T)]&&x!==R.ax).sort((a,b)=>Math.abs(a-R.ax)-Math.abs(b-R.ax));
+      if(xs.length){const xw=xs[0],ex=R.ax+(xw<R.ax?-1.35:1.35);M.xw=xw;M.ax=R.ax;ruta14(M.w,[[34.5,20.9],[xw,20.9],[xw,33.05],[ex,33.15]]);M.lt=0;M.est='aPareja';return}}
+    M.est='mira';M.t=8+Math.random()*6;return}
+  case 'mira':{M.t-=dt;if(M.t>0)return;M.jl=false;decirPar(j,pick14(['Bueno, me vuelvo a la oficina. ¡Éxito, equipo!','Subo a ver los números. Nos vemos, Pame.']),2.4,col16('jefaInv'));volver([[34.5,20.9]]);return}
+  case 'aPareja':{if(!mover(64))return;const R=M.R;j.face={x:R&&R.ax>M.xw?1:-1,y:0};M.bt=0;
+    if(!R||R.ax!==M.ax||!['aFila','subir','contar','bajar'].includes(R.est)){M.v={L:[['jefaInv','Ya terminaron este pasillo. Las veo después.']]}}else M.v={L:jefaPareja16(R)};M.esp=0;M.est='conPareja';return}
+  case 'conPareja':{const R=M.R;if(M.bt===0&&R&&R.ax===M.ax){if(R.est==='contar'&&(M.esp=(M.esp||0)+dt)<20)return;M.esp=0;R.visita=true}if(!hablar(M.v.L,2.3,R?R.tipo:'jefa'))return;if(R)R.visita=false;volver([[M.xw,33.05],[M.xw,20.9]]);return}
+  case 'vuelta':{if(!mover(64))return;j.x=2.6*T;j.y=54.5*T;ruta14(M.w,[[9.6,50.2],JEFA_CASA16]);M.lt=0;M.est='subeP2';return}
+  case 'subeP2':{if(!mover(60))return;j.x=JEFA_CASA16[0]*T;j.y=JEFA_CASA16[1]*T;j.face={x:0,y:1};M.est='oficina';M.t=300+Math.random()*180;M.veces++;return}}}
+const _u16=updRama14;updRama14=function(dt){_u16(dt);if(!simPausa())updJefa16(dt)};
+const _pb16=puedeBreak;puedeBreak=function(n){if(n&&n.id==='jefaInv'&&JEFA16.est!=='oficina')return false;return _pb16(n)};
+const _ln16=lineasNPC;lineasNPC=function(n){if(n&&n.id==='jefaInv'&&JEFA16.est!=='oficina'){const H=datos16();
+    return {l:[pick14(['¡Hola! Bajé a ver cómo va el conteo. Me gusta ver el trabajo en terreno.','Hola. Ando mirando la operación de inventario.','¡Hola! Vine a saludar al equipo de la Pame.']),
+      H.ubis?'Hoy el equipo lleva '+H.ubis+' ubicaciones, con '+H.ex+'% de exactitud.':'Hoy el equipo recién está partiendo con los conteos.',
+      pick14(['Si necesitas algo de mí, búscame después en mi oficina del 2.º piso.','Cuando vuelva a la oficina, pasa a verme si quieres ayudar con un conteo.'])]}}
+  return _ln16(n)};
+const _c16=cargar;cargar=function(){_c16();const j=nId('jefaInv');if(j){j.x=JEFA_CASA16[0]*T;j.y=JEFA_CASA16[1]*T}Object.assign(JEFA16,{est:'oficina',t:150+Math.random()*90,w:null,R:null,bt:0,v:null,charla:false,jl:false});INV14.conv=null;PAR14.alt.visita=false;PAR14.piso.visita=false};
+
+/* ---------- RAMA 17: el prevencionista piensa y actúa solo ---------- */
+// Cada segundo mira la bodega, anota los riesgos que ve con una gravedad, elige el más importante según
+// gravedad, distancia y lo que ya hizo, camina hasta allá buscando su propio camino y actúa. Recuerda lo que pasó:
+// quién reincide, qué zonas acumulan sustos, y con eso cambia su forma de trabajar (letreros, zonas de riesgo, rondas).
+const PIA={est:'oficina',w:null,meta:null,pensarT:3,lt:0,obs:[],mente:[],gt:0,repT:0,act:null,espanta:0,patT:120,
+  mem:{hecho:{},infr:{},zonas:{},letreros:[],casco:{},conos:[],avisos:0,incidentes:0,curas:0,dia:0,curaT:-999,aguaT:-999,olvido:.4}};
+const PIA_CASA=[4.5,12.35];
+const CASCO17_IDS=['invPame','invJavi','invConi','invDani','invFer','jefaInv'];
+const COOL17={casco:40,maquina:25,caido:30,tropiezo:200,herido:120,plaga:60,mojado:30,secar:30,luz:30,temblor:40,inspeccion:400,agua:400,delimitar:30,letrero:30,patrulla:0};
+const COLP='#b45309';
+const nom17=n=>!n?'alguien':n==='P'||n===P?'tú':NOMC16[n.id]||REL_NOM[n.id]||(n.nombre||'compañero').replace(/^Gruer[oa] /,'');
+const enRacks17=(x,y)=>x>15*T&&x<49.5*T&&y>22.5*T&&y<42*T;
+function zona17(x,y){if(enRacks17(x,y)){let i=0,bd=1e9;PASILLOS_X.forEach((px,k)=>{const d=Math.abs(px*T-x);if(d<bd){bd=d;i=k}});const L='ABCDEFGHI'[i];return Math.abs(y-32.45*T)<1.3*T?'cruce del pasillo '+L:'pasillo '+L}
+  if(y>19.8*T&&y<22*T&&x>-3*T&&x<50*T)return 'pasillo de recepción';const z=zonaDe(x,y)||'la bodega';return z==='Junto a la oficina'?'el pasillo de la oficina':z.charAt(0).toLowerCase()+z.slice(1)}
+const pv17=()=>nId('prevencionista');
+function pensar17(s){PIA.mente.unshift({h:Math.floor(horaDia())+':'+String(Math.floor(RELOJ.min%60)).padStart(2,'0'),s});if(PIA.mente.length>8)PIA.mente.pop()}
+function dice17(s,dur){const pv=pv17();if(pv)decirPar(pv,s,dur||2.8,COLP,0,'prev')}
+function dice17b(n,s,dur){if(n&&n!==P)decirPar(n,s,dur||2.6,n.id==='invPame'?'#6b3fa0':n.id==='jefaInv'?'#8a2a5a':'#1f5130',0,'prev')}
+const conCasco17=n=>!!(n&&PIA.mem.casco[n.id]);
+// ---------- buscar camino: A* sobre la grilla de baldosas ----------
+const pasable17=(tx,ty)=>ty>=YT&&ty<HB&&tx>=XL&&tx<W&&!solid(tx,ty);
+function cercaLibre17(tx,ty){if(pasable17(tx,ty))return [tx,ty];for(let r=1;r<5;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===r&&pasable17(tx+dx,ty+dy))return [tx+dx,ty+dy];return null}
+function vista17(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/6);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(!libre(x,y,7))return false}return true}
+function camino17(x0,y0,x1,y1){const s=cercaLibre17(Math.floor(x0/T),Math.floor(y0/T)),g=cercaLibre17(Math.floor(x1/T),Math.floor(y1/T));if(!s||!g)return null;
+  const K=(x,y)=>(y-YT)*200+(x-XL),open=[],gS=new Map(),de=new Map(),cerr=new Set();const h=(x,y)=>{const dx=Math.abs(x-g[0]),dy=Math.abs(y-g[1]);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  const push=(x,y,f)=>{open.push([f,x,y]);let i=open.length-1;while(i>0){const p=(i-1)>>1;if(open[p][0]<=open[i][0])break;[open[p],open[i]]=[open[i],open[p]];i=p}};
+  const pop=()=>{const top=open[0],last=open.pop();if(open.length){open[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<open.length&&open[l][0]<open[m][0])m=l;if(r<open.length&&open[r][0]<open[m][0])m=r;if(m===i)break;[open[m],open[i]]=[open[i],open[m]];i=m}}return top};
+  gS.set(K(s[0],s[1]),0);push(s[0],s[1],h(s[0],s[1]));let fin=null,it=0;
+  while(open.length&&it++<9000){const [,x,y]=pop();const k=K(x,y);if(cerr.has(k))continue;cerr.add(k);if(x===g[0]&&y===g[1]){fin=k;break}
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!pasable17(nx,ny))continue;if(dx&&dy&&(!pasable17(x+dx,y)||!pasable17(x,y+dy)))continue;
+      const nk=K(nx,ny);if(cerr.has(nk))continue;const c=gS.get(k)+(dx&&dy?1.414:1)+(LOCK[keyRack(nx*T)]==='caido'&&enRacks17(nx*T,ny*T)?6:0);if(c<(gS.get(nk)??1e9)){gS.set(nk,c);de.set(nk,k);push(nx,ny,c+h(nx,ny))}}}
+  if(fin==null)return null;const pts=[];let k=fin;while(k!=null){pts.push([(k%200+XL+.5)*T,(Math.floor(k/200)+YT+.5)*T]);k=de.get(k)}pts.reverse();
+  if(libre(x1,y1,6))pts.push([x1,y1]);
+  // suavizar: saltar puntos con vista despejada
+  const out=[];let a=[x0,y0];let i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!vista17(a[0],a[1],pts[j][0],pts[j][1]))j--;out.push(pts[j]);a=pts[j];i=j+1}
+  return out}
+function irA17(x,y){const pv=pv17();if(!pv)return false;const c=camino17(pv.x,pv.y,x,y);if(!c)return false;if(!PIA.w)PIA.w={n:pv,ruta:[],dir:{x:0,y:1},bob:0};PIA.w.n=pv;PIA.w.ruta=c.map(([x,y])=>({x,y}));PIA.lt=0;PIA.tx=x;PIA.ty=y;return true}
+function mover17(dt,v){const pv=pv17(),w=PIA.w;if(!w||!w.ruta.length)return true;PIA.lt+=dt;const ox=pv.x,oy=pv.y;const r=caminar(w,dt,v||70);
+  if(!libre(pv.x,pv.y,5)&&libre(ox,oy,5)){pv.x=ox;pv.y=oy;w.rev=(w.rev||0)+dt;if(w.rev>1.2&&w.ruta[0]){pv.x=w.ruta[0].x;pv.y=w.ruta[0].y;w.ruta.shift();w.rev=0}}else w.rev=0;
+  if(w.dir)pv.face={x:w.dir.x,y:w.dir.y};
+  if(PIA.lt>90){const p=w.ruta[w.ruta.length-1];if(p){pv.x=p.x;pv.y=p.y}w.ruta=[];return true}return r}
+// ---------- percepción: lo que ve en este momento ----------
+function caminantes17(){const L=[];if(!enMaquina14()&&!enPiso2()&&!P.grua&&!P.transp)L.push({n:P,id:'P',x:P.x,y:P.y});
+  for(const n of NPCS){if(n.grua||n._veh||n.yenny||n.veh14||n.carro||n.tpe14||n.chofer||/^p_|^sim_/.test(n.id)||n.id==='prevencionista'||n.y>=HB*T||n.y<8*T)continue;L.push({n,id:n.id,x:n.x,y:n.y})}return L}
+function percibir17(){const O=[],M=PIA.mem,pv=pv17();
+  // 1. personas en los racks sin casco
+  for(const id of CASCO17_IDS){const n=nId(id);if(!n||conCasco17(n)||!enRacks17(n.x,n.y))continue;
+    O.push({k:'casco:'+id,tipo:'casco',sev:6+Math.min(2,M.infr[id]||0)*.5,x:n.x,y:n.y,n,sigue:true,desc:nom17(n)+' anda en los racks sin casco'})}
+  // 2. alguien a pie al lado de una máquina andando
+  const C=caminantes17();for(const m of MAQ15.lista){if(m.prev)continue;const propia=enMaquina14()&&Math.hypot(m.x-P.x,m.y-P.y)<2;
+    for(const c of C){const d=Math.hypot(c.x-m.x,c.y-m.y);if(d<2||d>44)continue;if(c.n._monta)continue;const z=zona17(c.x,c.y);
+      O.push({k:'maq:'+c.id,tipo:'maquina',sev:(c.id==='P'?8:7)+(M.letreros.some(l=>l.tipo==='zona'&&l.z===z)?1:0),x:c.x,y:c.y,n:c.n,propia,z,grito:true,desc:(propia?'vas en una máquina muy cerca de '+nom17(c.n):nom17(c.n)+' camina pegado a una máquina andando')+' en '+z})}}
+  // 3. pallet caído
+  if(PC.est==='recoger'||PC.est==='reportar'){const arriba=PC.y<32.45*T,gx=PC.x,gy=arriba?21.6*T:33.1*T;O.push({k:'caido:'+PC.pas,tipo:'caido',sev:9,x:gx,y:gy,desc:'pallet caído en el pasillo '+PC.pas})}
+  // 4. cajas sueltas en el piso
+  const b=PERDIDAS.find(b=>!b.llevada&&!M.conos.some(c=>c.b===b));if(b)O.push({k:'tropiezo:'+Math.round(b.x)+','+Math.round(b.y),tipo:'tropiezo',sev:3.5,x:b.x+12,y:b.y+14,b,desc:'caja suelta en el piso en '+zona17(b.x,b.y)});
+  // 5. el jugador herido
+  if(P.hp<P.maxHp*.35&&!enPiso2()&&P.y<HB*T&&tiempo-M.curaT>120&&tiempo-(P.prevT||-999)>90)O.push({k:'herido',tipo:'herido',sev:9.5,x:P.x,y:P.y,n:P,sigue:true,desc:'estás con poca vida'});
+  // 6. plaga cerca de alguien que trabaja
+  for(const c of C){if(c.id==='P')continue;const E=ens.filter(e=>e.t!=='madre'&&Math.hypot(c.x-e.x,c.y-e.y)<110);if(!E.length||(E.length<2&&Math.hypot(E[0].x-c.x,E[0].y-c.y)>50))continue;const e=E[0],z=zona17(c.x,c.y),lejos=pv&&Math.hypot(c.x-pv.x,c.y-pv.y)>14*T;
+    O.push({k:'plaga:'+z,tipo:'plaga',sev:5,x:c.x,y:c.y,n:c.n,e,z,grito:lejos,sigue:true,desc:(e.t==='rata'?'ratas':'cajas glitcheadas')+' encima de '+nom17(c.n)+' en '+z});break}
+  // 7. lluvia: piso mojado en los andenes
+  const moj=M.letreros.find(l=>l.tipo==='mojado');if(llueve()&&!moj)O.push({k:'mojado',tipo:'mojado',sev:3,x:16.5*T,y:6.6*T,desc:'llueve y el piso de los andenes se moja'});
+  if(!llueve()&&moj)O.push({k:'secar',tipo:'secar',sev:2,x:moj.x+18,y:moj.y+8,desc:'ya paró la lluvia: hay que retirar el letrero'});
+  // 8. corte de luz
+  if(LUZ.est==='corte'){const c=tableroC();O.push({k:'luz',tipo:'luz',sev:7,x:c.x+30,y:c.y+10,desc:'se cortó la luz: nadie debe subir a la Yenny'})}
+  // 9. revisión de racks después de un temblor
+  if(TEMB.est==='revisar'){const r=TEMB.racks.find(q=>!q.ok);if(r)O.push({k:'temblor',tipo:'temblor',sev:8,x:r.x,y:r.y,desc:'racks marcados después del temblor'})}
+  // 10. conteo en altura: revisar que el pasillo esté cerrado
+  const R=PAR14.alt;if(R.ax!=null&&(R.est==='contar'||R.est==='subir'))O.push({k:'insp:'+R.ax,tipo:'inspeccion',sev:2,x:(R.ax+(R.sd>0?.0:0))*T+1.35*T,y:33.1*T,desc:'conteo en altura en el pasillo '+pasL(R.ax)});
+  // 11. calor de la tarde: hidratación
+  const h=horaDia();if(h>=14&&h<17&&pv&&Math.hypot(P.x-pv.x,P.y-pv.y)<6*T&&!enPiso2())O.push({k:'agua',tipo:'agua',sev:1.5,x:P.x,y:P.y,grito:true,desc:'hace calor a esta hora'});
+  // 12. lo que aprendió: zonas con muchos sustos se delimitan, y un letrero de casco si se repite
+  if(M.letreros.filter(l=>l.tipo==='zona').length<4)for(const z in M.zonas)if(M.zonas[z].n>=5&&!M.letreros.some(l=>l.tipo==='zona'&&l.z===z))O.push({k:'zona:'+z,tipo:'delimitar',sev:5,x:M.zonas[z].x,y:M.zonas[z].y,z,desc:'ya van '+M.zonas[z].n+' sustos en '+z});
+  const reinc=Object.keys(M.infr).filter(id=>id!=='P'&&CASCO17_IDS.includes(id)&&M.infr[id]>=3);if(reinc.length&&!M.letreros.some(l=>l.tipo==='casco'))O.push({k:'letrero',tipo:'letrero',sev:4,x:33*T,y:20.4*T,ids:reinc,desc:reinc.map(i=>NOMC16[i]||i).join(' y ')+' olvidan el casco seguido'});
+  return O}
+// ---------- decidir: qué es lo más importante ahora ----------
+function utilidad17(o){const pv=pv17();o.dist=Math.hypot(o.x-pv.x,o.y-pv.y)/T;return o.sev*10-o.dist*.35+(PIA.meta&&PIA.meta.k===o.k?6:0)}
+function fresco17(o){const t=PIA.mem.hecho[o.k];return t==null||tiempo-t>(COOL17[o.tipo]||60)}
+function sumarZona17(z,x,y){const Z=PIA.mem.zonas[z]||(PIA.mem.zonas[z]={n:0,x,y});Z.n++;Z.x=x;Z.y=y}
+function ocupado17(){return enGBreak('prevencionista')||GB.act.some(a=>a.g.m.includes('prevencionista'))||TEC.est==='ida_talla'||TEC.est==='talla'||(dialog&&dialog.npc===pv17())}
+// gritos: avisos que da desde donde está, sin ir
+function gritar17(o){const pv=pv17();const M=PIA.mem;M.hecho[o.k]=tiempo;
+  if(o.tipo==='maquina'){if(o.dist>11){pensar17('Vi que '+o.desc+', pero estaba lejos para avisar. Lo anoto.');if(o.z)sumarZona17(o.z,o.x,o.y);return}
+    M.avisos++;if(o.z)sumarZona17(o.z,o.x,o.y);
+    if(o.propia){M.infr.P=(M.infr.P||0)+1;const v=M.infr.P;dice17(v<3?pick14(['¡Más despacio con la máquina, que '+nom17(o.n)+' está al lado!','¡Ojo! '+nom17(o.n)+' va a pie ahí mismo. Bájale la velocidad.']):'Van '+v+' veces hoy que pasas pegado a la gente. Te descuento corazones de amistad.',3);
+      if(v>=3)subirAmi('prevencionista',-2);pensar17('Avisé que '+o.desc+'. Va '+v+(v===1?' vez':' veces')+' hoy.')}
+    else if(o.id==='P'||o.n===P){dice17(pick14(['¡Cuidado con la grúa! Camina por la franja peatonal.','¡Ojo atrás! Viene una máquina.','¡Aléjate de la máquina, que no te ve!']),2.6);pensar17('Te avisé: '+o.desc+'.')}
+    else{dice17(pick14(['¡'+nom17(o.n)+', ojo con la máquina!','¡'+nom17(o.n)+', hazte a un lado, que viene una máquina!']),2.6);pensar17('Avisé a '+nom17(o.n)+': '+o.desc+'.')}return}
+  if(o.tipo==='plaga'){if(o.dist>22){pensar17('Vi '+o.desc+', muy lejos. Que lo vea quien esté cerca.');return}dice17('¡Ojo, '+nom17(o.n)+'! Hay '+(o.e.t==='rata'?'ratas':'cajas raras')+' al lado tuyo.',2.6);pensar17('Avisé a gritos: '+o.desc+'.');return}
+  if(o.tipo==='agua'){M.aguaT=tiempo;dice17(pick14(['Hace calor: toma agua, ¿ya? Hay en los casilleros.','Hidrátate, que a esta hora la bodega es un horno.']),2.6);pensar17('Te recordé tomar agua: es la hora más calurosa.')}}
+// ---------- acciones: lo que hace al llegar ----------
+const ACC17={
+  casco:{plan:o=>'Voy a pedirle a '+nom17(o.n)+' que se ponga el casco.',fin:o=>{const n=o.n,M=PIA.mem;M.infr[n.id]=(M.infr[n.id]||0)+1;const v=M.infr[n.id];M.casco[n.id]=RELOJ.dia;M.avisos++;
+      return [['p',v===1?nom17(n)+', ¿y el casco? En los racks es obligatorio.':v===2?nom17(n)+', otra vez sin casco. Póntelo, porfa.':nom17(n)+', van '+v+' veces. Te voy a pegar el casco a la cabeza.'],
+        ['n',n.id==='jefaInv'?pick14(['Tienes toda la razón. Me lo pongo.','Pillada. Gracias por cuidarme.']):n.id==='invPame'?pick14(['¡Uy! Me lo pongo altiro.','Vine apurada a ver a las chiquillas. Ya me lo pongo.']):pick14(['¡Verdad! Me lo pongo altiro.','Perdón, lo dejé en el puesto. Ya está.','Ya, ya, me lo pongo.'])],
+        ['fx',()=>pensar17(nom17(n)+' ya tiene casco. Va '+v+(v===1?' aviso':' avisos')+' en total.')]]}},
+  caido:{plan:o=>'Voy a cerrar el pasillo '+PC.pas+': hay un pallet caído.',fin:o=>[['p','Pasillo '+PC.pas+' cerrado con cinta. Nadie entra hasta juntar las cajas.'],['fx',()=>{PIA.mem.incidentes++;PIA.guard={k:o.k,t:0};sumarZona17('pasillo '+PC.pas,o.x,o.y)}]],guardia:true},
+  tropiezo:{plan:o=>'Voy a señalizar una caja suelta: alguien se puede tropezar.',fin:o=>[['fx',()=>PIA.mem.conos.push({x:o.b.x+14,y:o.b.y+10,b:o.b})],['p',pick14(['Caja en el piso: riesgo de tropiezo. La dejo con un cono.','Le pongo un cono a esta caja. Alguien la tiene que llevar a VAS.'])]]},
+  herido:{plan:o=>'Voy con el botiquín: estás con poca vida.',fin:o=>[['p','¡Para, para! Siéntate un segundo.'],['fx',()=>{P.hp=Math.max(P.hp,Math.round(P.maxHp*.7));P.prevT=tiempo;PIA.mem.curaT=tiempo;PIA.mem.curas++;txt.push({x:P.x,y:P.y-30,s:'+vida',c:'#3fb950',t:1.4});SFX.nivel();pensar17('Te curé con el botiquín.')}],['p','Listo, con eso aguantas. Y no pelees solo con tres ratas a la vez.']]},
+  plaga:{plan:o=>'Voy a espantar las '+(o.e&&o.e.t==='rata'?'ratas':'cajas glitcheadas')+' que están encima de '+nom17(o.n)+'.',fin:o=>[['fx',()=>{PIA.espanta=8}],['p','¡Fuera, fuera! '+nom17(o.n)+', aléjate un poco.'],['n',pick14(['¡Gracias! Casi me muerden.','¡Ay, qué asco! Gracias.'])],['p','Voy a pedir control de plagas para esta zona.']]},
+  mojado:{plan:o=>'Voy a poner el letrero de piso mojado en los andenes.',fin:o=>[['fx',()=>PIA.mem.letreros.push({tipo:'mojado',x:16.5*T,y:6.2*T})],['p','Piso mojado: caminen despacio por los andenes.']]},
+  secar:{plan:o=>'Voy a retirar el letrero de piso mojado.',fin:o=>[['fx',()=>{PIA.mem.letreros=PIA.mem.letreros.filter(l=>l.tipo!=='mojado')}],['p','Se secó. Saco el letrero.']]},
+  luz:{plan:o=>'Voy al tablero: con el corte de luz nadie puede subir a la Yenny.',fin:o=>[['p','Sin luz no se sube a ninguna Yenny. Esperen en su puesto.'],['fx',()=>{PIA.guard={k:o.k,t:0};PIA.mem.incidentes++}]],guardia:true},
+  temblor:{plan:o=>'Voy a revisar los racks marcados después del temblor.',fin:o=>[['p','Este rack lo veo firme, pero igual revísalo tú.'],['p','Si ves una viga doblada, nadie se mete a ese pasillo.']]},
+  inspeccion:{plan:o=>'Voy a revisar que el pasillo del conteo en altura esté cerrado.',fin:o=>[['p',pick14(['Pasillo cerrado y conos puestos. Así me gusta.','Bien: Yenny arriba y pasillo cerrado.'])],['fx',()=>pensar17('Revisé el conteo en altura: todo en orden.')]]},
+  delimitar:{plan:o=>'Voy a marcar '+o.z+' como zona de riesgo.',fin:o=>[['p','Aquí ya van '+PIA.mem.zonas[o.z].n+' sustos. Lo marco como zona de riesgo.'],['fx',()=>{PIA.mem.letreros.push({tipo:'zona',z:o.z,x:o.x,y:o.y});pensar17('Delimité '+o.z+' como zona de riesgo: ahí reviso más seguido.')}],['p','Desde ahora, por aquí se pasa despacio y mirando.']]},
+  letrero:{plan:o=>'Voy a poner un letrero de casco obligatorio en inventario.',fin:o=>[['fx',()=>{PIA.mem.letreros.push({tipo:'casco',x:31.3*T,y:20.1*T});PIA.mem.olvido=.1}],['p','Pongo letrero: casco obligatorio en los racks. Pame, ¿me ayudas a recordárselo al equipo?'],['pame','Sí. Lo voy a decir en cada instrucción antes de salir.']]},
+  patrulla:{plan:o=>'No veo riesgos urgentes. Hago una ronda por '+o.z+'.',fin:o=>[['p',pick14(['Ronda de inspección: todo en orden por aquí.','Pasillos despejados, extintores en su lugar. Bien.','Reviso la franja peatonal… está bien pintada.'])]]}};
+function elegir17(o){const pv=pv17();PIA.meta=o;o.u=utilidad17(o);const A=ACC17[o.tipo];pensar17('Veo: '+o.desc+'. '+A.plan(o));
+  if(!irA17(o.x,o.y)){PIA.mem.hecho[o.k]=tiempo;pensar17('No encuentro cómo llegar. Lo dejo para después.');PIA.meta=null;return false}
+  if(PIA.est==='oficina'||PIA.est==='vuelta')dice17(pick14(['Voy al tiro.','Un momento, voy a revisar algo.','Algo no me gusta. Voy a ver.']),2);
+  PIA.est='ir';PIA.repT=0;return true}
+function volver17(){if(!irA17(PIA_CASA[0]*T,PIA_CASA[1]*T)){const pv=pv17();pv.x=PIA_CASA[0]*T;pv.y=PIA_CASA[1]*T;PIA.est='oficina';return}PIA.est='vuelta';PIA.meta=null}
+function updPrev17(dt){const pv=pv17();if(!pv)return;const M=PIA.mem;
+  if(M.dia!==RELOJ.dia){// día nuevo: algunos olvidan el casco y los letreros de lluvia se reevalúan
+    if(M.dia)for(const id in M.casco)if(Math.random()<M.olvido)delete M.casco[id];M.dia=RELOJ.dia;delete M.infr.P}
+  M.conos=M.conos.filter(c=>!c.b.llevada&&PERDIDAS.includes(c.b));
+  if(PIA.espanta>0)PIA.espanta-=dt;
+  PIA.pensarT-=dt;const toca=PIA.pensarT<=0;if(toca)PIA.pensarT=.7;
+  const llamado=GB.act.some(a=>a.g.m.includes('prevencionista')&&(a.est==='llamado'||a.est==='ida')&&!a.w.prevencionista);
+  if(llamado&&PIA.est!=='oficina'&&PIA.est!=='vuelta'){pensar17('Me llaman al break. Dejo lo que estaba haciendo.');PIA.act=null;PIA.guard=null;volver17();return}
+  if(enGBreak('prevencionista'))return;
+  // avisos a gritos: los da en cualquier estado
+  if(toca){PIA.obs=percibir17();for(const o of PIA.obs){if(!o.grito||!fresco17(o)||(PIA.est==='accion'&&o.tipo!=='maquina'))continue;o.dist=Math.hypot(o.x-pv.x,o.y-pv.y)/T;gritar17(o);break}}
+  const mejor=()=>{const L=PIA.obs.filter(o=>!o.grito&&fresco17(o));for(const o of L)o.u=utilidad17(o);L.sort((a,b)=>b.u-a.u);return L[0]||null};
+  switch(PIA.est){
+  case 'oficina':{if(!toca||ocupado17()||(dialog&&dialog.npc===pv))return;const o=mejor();
+    if(o&&o.sev>=2){elegir17(o);return}
+    PIA.patT-=.7;if(PIA.patT<=0){PIA.patT=150+Math.random()*90;const zs=Object.entries(M.zonas).sort((a,b)=>b[1].n-a[1].n);let z,x,y;
+      if(zs.length&&Math.random()<.7){[z,{x,y}]=[zs[0][0],zs[0][1]]}else{const ax=pick14(PASILLOS_X);x=ax*T+1.4*T;y=32.45*T;z='cruce del pasillo '+pasL(ax)}
+      elegir17({k:'patrulla:'+z,tipo:'patrulla',sev:1,x,y,z,desc:'nada urgente a la vista'})}return}
+  case 'ir':{const o=PIA.meta;if(toca){const cur=PIA.obs.find(q=>q.k===o.k);if(cur)o.perdido=0;else o.perdido=(o.perdido||0)+.7;if(!cur&&o.tipo!=='patrulla'&&o.perdido>3){pensar17('Ya no hace falta: '+o.desc+'.');PIA.meta=null;const n=mejor();if(n&&n.sev>=2)elegir17(n);else volver17();return}
+      if(cur&&o.sigue&&!cur.grito){PIA.repT+=.7;if(PIA.repT>2&&Math.hypot(cur.x-PIA.tx,cur.y-PIA.ty)>1.5*T){PIA.repT=0;o.x=cur.x;o.y=cur.y;irA17(cur.x,cur.y)}}
+      const n=mejor();if(n&&n.k!==o.k&&n.sev>=o.sev+2&&n.u>utilidad17(o)+15){pensar17('Cambio de plan: '+n.desc+' es más urgente que '+o.desc+'.');elegir17(n);return}}
+    const lleg=mover17(dt,o.tipo==='herido'||o.sev>=8?95:72)||Math.hypot(pv.x-o.x,pv.y-o.y)<(o.sigue?40:24);
+    if(!lleg)return;PIA.w.ruta=[];PIA.est='accion';PIA.act={L:ACC17[o.tipo].fin(o),i:0,t:0,o};return}
+  case 'accion':{const A=PIA.act;A.t-=dt;if(A.t>0)return;
+    if(A.i>=A.L.length){M.hecho[A.o.k]=tiempo;if(ACC17[A.o.tipo].guardia&&PIA.guard){PIA.est='guardia';return}PIA.act=null;PIA.meta=null;const n=mejor();if(n&&n.sev>=2)elegir17(n);else volver17();return}
+    const [q,s]=A.L[A.i++];if(q==='fx'){s();A.t=0;return}if(q==='p')dice17(s,2.6);else if(q==='n')dice17b(A.o.n,s,2.4);else if(q==='pame')dice17b(nId('invPame'),s,2.6);A.t=2.5;return}
+  case 'guardia':{const g=PIA.guard,o=PIA.meta;g.t+=dt;const sigue=PIA.obs.some(q=>q.k===g.k);
+    if(!sigue){dice17(o.tipo==='caido'?'Pasillo '+(o.desc.slice(-1))+' reabierto. Buen trabajo.':'Volvió la luz. Pueden seguir con cuidado.',2.6);pensar17(o.tipo==='caido'?'Reabrí el pasillo: el incidente quedó cerrado.':'Terminó el corte de luz.');M.hecho[g.k]=tiempo;PIA.guard=null;PIA.meta=null;volver17();return}
+    if(toca){const n=mejor();if(n&&n.sev>o.sev){pensar17('Dejo la guardia un momento: '+n.desc+'.');PIA.guard=null;elegir17(n);return}}
+    if(g.t>18){g.t=0;const cerca=caminantes17().find(c=>Math.hypot(c.x-pv.x,c.y-pv.y)<5*T);if(cerca)dice17(o.tipo==='caido'?pick14(['Por aquí no, '+nom17(cerca.n)+'. Da la vuelta por el otro pasillo.','Pasillo cerrado hasta juntar las cajas.']):pick14(['Esperen la luz. Nada de subir a la Yenny.','Linterna en mano y caminando despacio.']),2.6)}
+    if(g.t>0&&PIA.guardT==null)PIA.guardT=0;return}
+  case 'vuelta':{if(toca&&!ocupado17()){const o=mejor();if(o&&o.sev>=3){elegir17(o);return}}
+    if(mover17(dt,72)||Math.hypot(pv.x-PIA_CASA[0]*T,pv.y-PIA_CASA[1]*T)<10){pv.x=PIA_CASA[0]*T;pv.y=PIA_CASA[1]*T;pv.face={x:0,y:1};PIA.est='oficina';PIA.pensarT=4}return}}}
+// ---------- efectos en el resto del juego ----------
+const _mm17=maquinasMov;maquinasMov=function(dt){const L=_mm17(dt);const pv=pv17();if(pv&&PIA.espanta>0)L.push({x:pv.x,y:pv.y,r:120,prev:true});return L};
+const _u17=updRama14;updRama14=function(dt){_u17(dt);if(simPausa())return;
+  if(LUZ.est==='corte'&&PIA.mem.hecho.luz!=null)for(const k in PAR14){const R=PAR14[k];if(R.est==='casa'&&R.t<4)R.t=4}// sin luz no salen a contar
+  updPrev17(dt)};
+const _lgb17=libreGB;libreGB=function(id){if(id==='prevencionista'&&PIA.est!=='oficina')return false;return _lgb17(id)};
+// ---------- dibujo ----------
+function cono17(x,y){ctx.fillStyle='#ff8c1a';ctx.beginPath();ctx.moveTo(x-6,y+7);ctx.lineTo(x,y-9);ctx.lineTo(x+6,y+7);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-3,y-2,6,3);ctx.fillStyle='#ff8c1a';ctx.fillRect(x-8,y+6,16,3)}
+function letreroPie17(x,y,txt,c){ctx.fillStyle='#2b2f36';ctx.fillRect(x-1,y-6,2,14);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-30);ctx.lineTo(x+15,y-8);ctx.lineTo(x-15,y-8);ctx.closePath();ctx.fill();ctx.strokeStyle='#2b2f36';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#2b2f36';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('!',x,y-11);ctx.font='bold 9px system-ui';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(txt,x+1,y+19);ctx.fillStyle='#fff';ctx.fillText(txt,x,y+18)}
+function drawMundo17(){const M=PIA.mem;
+  for(const l of M.letreros)if(l.tipo==='zona'){const x=l.x,y=l.y,w=2.6*T,h=2.6*T;ctx.save();ctx.globalAlpha=.32;ctx.fillStyle='#f5c518';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.globalAlpha=.5;ctx.strokeStyle='#1d1d1d';ctx.lineWidth=6;ctx.beginPath();ctx.rect(x-w/2,y-h/2,w,h);ctx.clip();for(let k=-w;k<w+h;k+=18){ctx.moveTo(x-w/2+k,y-h/2);ctx.lineTo(x-w/2+k-h,y+h/2)}ctx.stroke();ctx.restore();
+    ctx.strokeStyle='#f5c518';ctx.lineWidth=2;ctx.strokeRect(x-w/2,y-h/2,w,h);ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#1d1d1d';ctx.fillRect(x-38,y-h/2-12,76,12);ctx.fillStyle='#f5c518';ctx.fillText('ZONA DE RIESGO',x,y-h/2-3)}
+  if(PIA.guard&&PIA.meta&&PIA.meta.tipo==='caido'){const x=PC.x;for(const yy of [21.6*T,33.1*T]){ctx.strokeStyle='#f5c518';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(x-26,yy-8);ctx.lineTo(x+26,yy-8);ctx.stroke();ctx.strokeStyle='#1d1d1d';ctx.lineDashOffset=7;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}}}
+function ents17(){const L=[],M=PIA.mem;
+  for(const c of M.conos)L.push({y:c.y,d:()=>cono17(c.x,c.y)});
+  for(const l of M.letreros){if(l.tipo==='mojado')L.push({y:l.y,d:()=>letreroPie17(l.x,l.y,'PISO MOJADO','#f5c518')});if(l.tipo==='casco')L.push({y:l.y,d:()=>{letreroPie17(l.x,l.y,'CASCO OBLIGATORIO','#3fa7d6')}})}
+  for(const id of CASCO17_IDS){const n=nId(id);if(!n||!conCasco17(n))continue;L.push({y:n.y+.2,d:()=>{const x=n.x,y=topeDe(n)+5;ctx.fillStyle='#f5d02e';ctx.beginPath();ctx.arc(x,y,8,Math.PI,0);ctx.fill();ctx.fillRect(x-10,y-1,20,3);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x-1,y-8,2,7)}})}
+  const pv=pv17();if(pv&&PIA.est!=='oficina'&&PIA.meta){const o=PIA.meta;L.push({y:pv.y+.3,d:()=>{const x=pv.x+16,y=topeDe(pv)-6+Math.sin(tiempo*4)*1.5;ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.beginPath();ctx.arc(x-7,y+8,2.5,0,7);ctx.fill();
+    ctx.fillStyle=o.sev>=8?'#e5484d':o.sev>=5?'#b45309':'#3f7d3f';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(o.sev>=5?'!':o.tipo==='patrulla'?'…':'?',x,y+4)}})}
+  return L}
+const _dm17=drawMundo12;drawMundo12=function(){_dm17();drawMundo17()};
+const _e17=ents12;ents12=function(){return _e17().concat(ents17())};
+// ---------- su mente: panel con lo que ve, lo que hace y lo que aprendió (tecla I o hablándole) ----------
+function abrirMente17(){MJ={tipo:'mente17',t:0};SFX.bip()}
+function drawMente17(M){if(M.tipo!=='mente17')return false;const X=40,Y=40,Wd=Math.min(cv.width/(window.devicePixelRatio||1)-80,760);
+  ctx.textAlign='left';ctx.fillStyle='#f5b72e';ctx.font='bold 20px system-ui';ctx.fillText('Lo que piensa el prevencionista',X,Y+10);
+  let y=Y+40;const tit=s=>{ctx.fillStyle='#5fb3ff';ctx.font='bold 14px system-ui';ctx.fillText(s,X,y);y+=20};const lin=(s,c)=>{ctx.fillStyle=c||'#e9eef5';ctx.font='13px system-ui';for(const l of partir(s,Math.floor(Wd/7.2))){ctx.fillText(l,X+10,y);y+=17}};
+  tit('Lo que ve ahora');const O=PIA.obs.filter(o=>o.tipo!=='agua').slice().sort((a,b)=>b.sev-a.sev).slice(0,5);if(!O.length)lin('Nada fuera de lo normal.','#a9b3c2');
+  for(const o of O){const w=Math.round(o.sev*9);ctx.fillStyle=o.sev>=8?'#e5484d':o.sev>=5?'#ff8c1a':'#3fb950';ctx.fillRect(X+10,y-10,w,8);ctx.fillStyle='#e9eef5';ctx.font='13px system-ui';ctx.fillText(o.desc,X+100,y);y+=18}
+  y+=6;tit('Lo que está haciendo');lin(PIA.meta?ACC17[PIA.meta.tipo].plan(PIA.meta):PIA.est==='vuelta'?'Vuelve a su oficina.':'Está en su oficina, mirando las cámaras.');
+  y+=6;tit('Lo que ha pensado');for(const m of PIA.mente.slice(0,5))lin(m.h+'  '+m.s,'#c9d1dc');if(!PIA.mente.length)lin('Todavía nada.','#a9b3c2');
+  y+=6;tit('Lo que aprendió');const Mm=PIA.mem,zs=Object.entries(Mm.zonas).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
+  lin('Zonas con más sustos: '+(zs.length?zs.map(([z,v])=>z+' ('+v.n+')').join(', '):'ninguna todavía')+'.');
+  const rc=Object.entries(Mm.infr).filter(([id])=>id!=='P').sort((a,b)=>b[1]-a[1]).slice(0,3);lin('Olvidan el casco: '+(rc.length?rc.map(([id,v])=>(NOMC16[id]||REL_NOM[id]||id)+' ('+v+')').join(', '):'nadie todavía')+'.');
+  const zl=Mm.letreros.filter(l=>l.tipo==='zona').length;lin('Zonas de riesgo marcadas: '+zl+'. Letrero de casco: '+(Mm.letreros.some(l=>l.tipo==='casco')?'puesto':'no hace falta todavía')+'.');
+  lin('Avisos dados: '+Mm.avisos+' · incidentes atendidos: '+Mm.incidentes+' · curaciones: '+Mm.curas+'.');
+  ctx.fillStyle='#8d99ab';ctx.font='12px system-ui';ctx.fillText('E o Esc para cerrar',X,y+14);return true}
+const _dmj17=drawMJ12;drawMJ12=function(M){if(drawMente17(M))return true;return _dmj17(M)};
+const _mk17=mjKey12;mjKey12=function(k){if(MJ&&MJ.tipo==='mente17'){if(k==='e'||k==='escape'||k==='i'||k===' '||k==='enter'){MJ=null}return true}return _mk17(k)};
+// ---------- lo que dice al hablarle ----------
+const _ln17=lineasNPC;lineasNPC=function(n){if(!n||n.id!=='prevencionista')return _ln17(n);
+  if(PC.est==='reportar'||PC.est==='recoger'||P.hp<P.maxHp*.5||!CAR.lic&&Math.random()<.3)return _ln17(n);
+  if(PIA.meta&&PIA.est!=='oficina'){const o=PIA.meta;return {l:['Ahora no puedo conversar mucho: '+o.desc+'.',ACC17[o.tipo].plan(o)],fin:abrirMente17}}
+  const M=PIA.mem,ult=PIA.mente[0],ops=[];
+  if(ult)ops.push('Lo último que anoté: '+ult.s.charAt(0).toLowerCase()+ult.s.slice(1));
+  const zs=Object.entries(M.zonas).sort((a,b)=>b[1].n-a[1].n);if(zs.length)ops.push('Donde más sustos hay es en '+zs[0][0]+'. Por ahí paso más seguido.');
+  const rc=Object.entries(M.infr).filter(([id])=>id!=='P'&&CASCO17_IDS.includes(id)).sort((a,b)=>b[1]-a[1]);if(rc.length)ops.push('A '+(NOMC16[rc[0][0]]||REL_NOM[rc[0][0]])+' ya le he recordado el casco '+rc[0][1]+(rc[0][1]===1?' vez':' veces')+'.');
+  if(M.infr.P)ops.push('Hoy ya te avisé '+M.infr.P+(M.infr.P===1?' vez':' veces')+' por pasar rápido cerca de la gente. Ojo.');
+  if(!ops.length||Math.random()<.35)return _ln17(n);
+  return {l:[pick14(ops),'Te muestro lo que tengo anotado.'],fin:abrirMente17}};
+const _g17=guardar;guardar=function(){_g17();try{const k=claveSlot();const s=JSON.parse(localStorage.getItem(k)||'null');if(s){const M=PIA.mem;s.D17={infr:M.infr,zonas:M.zonas,letreros:M.letreros.filter(l=>l.tipo!=='mojado'),avisos:M.avisos,incidentes:M.incidentes,curas:M.curas,casco:M.casco,olvido:M.olvido,dia:M.dia};localStorage.setItem(k,JSON.stringify(s))}}catch(e){}};
+const _c17=cargar;cargar=function(){_c17();let s=null;try{s=JSON.parse(localStorage.getItem(claveSlot())||'null')}catch(e){}
+  const pv=pv17();if(pv){pv.x=PIA_CASA[0]*T;pv.y=PIA_CASA[1]*T}Object.assign(PIA,{est:'oficina',w:null,meta:null,act:null,guard:null,obs:[],mente:[],pensarT:3,patT:120,espanta:0});
+  PIA.mem={hecho:{},infr:{},zonas:{},letreros:[],casco:{},conos:[],avisos:0,incidentes:0,curas:0,dia:0,curaT:-999,aguaT:-999,olvido:.4};
+  if(s&&s.D17)Object.assign(PIA.mem,s.D17,{hecho:{},conos:[]})};
 
 /* ---------- EVENTOS: camión urgente ---------- */
 function updEvento(dt){
@@ -4281,7 +4684,7 @@ pintarPartidas();
  if(CARAS.encargado){const c=CARAS.encargado,sh=v=>v.map((x,i)=>i<2?x-16:x);CARAS.encargadoP={};for(const k in c)CARAS.encargadoP[k]=Array.isArray(c[k])?sh(c[k]):c[k]}}
 initInb();initTactil();
 hud();
-window.__bodega={MAQ15,huir14,enMaquina14,maquinasMov,PAME14,PAR14,Q14,INV14,CASA14,opcion14,crearQ14,bajarJ14,soltarVeh14,abrirConteo14,mjKey14,lineas14,YENNY_CASA,TEC_A_SALA,ubiCerca14,datos14,elegirPasillo14,GB_CHARLA,GRITOS,CHARLAS,relLineas,ENOJO,CH,SALUDO_SUP,DICHOS_SUP,DICHOS_JEFE,DICHOS_AZUL,GB,GB_ALT,guardar,CAR,BAT,DEV,PC,SELLOS,MICRO,PAX,FRAG,LIQ,CARGOS,MEDALLAS,abrirCarrera,abrirCurso,abrirDevol,abrirSello,empezarCaida,ZFRAG,SALA_BAT,MESON,CONT12,PARAD,velReloj,puedeAscender,ascender,opcionTrabajo,esFragil,nuevaGuia,choqueGrua,V12,MEDQ,tcPulsar,musTick,musicaIniciar,salida,TEMB,TEMPS,temporada,empezarTemblor,esCyber,CANC_NAV,CANC_PAT,FONDA,menuCasino,OPC_FILAS,REL,relLineas,cumpleDe,corazones,abrirAmigos,REL_IDS,drawFiesta,CARRO,MENU_CASINO,CANCIONES,MUSF,cancionAct,PART,LAMPS,neblina,musPaso,RES,cerrarTurno,abrirPartida,leerCodigo,codPartida,PATIO,get PASO_N(){return PASO_N},MUS,musPaso,SPRITES,frameAni,ESC,FOCOS,PREV,TEC,CH,REU,PASEO,map,SLOTS,MAQ,TRANSP_LIBRE,UNIDADES,CAMIONES,CUBI,poner,itemPend,LOCK,bloqueo,radioDe,opcionTrabajo,comprar,abrirTienda,get tiendaAbierta(){return tiendaAbierta},TIENDA,EV,Q4,GRUA_LIBRE,BOSS_POS,ENOJO,INB,WORK,SLOTS,ENC,CICLO,P,Q,Q2,Q3,get ens(){return ens},NPCS,accion,golpe,update,spawn,get dialog(){return dialog},kills,zonaDe,ganarXP,Q5,VASJ,get PERDIDAS(){return PERDIDAS},get MJ(){return MJ},CHOFERES,drawChofer,vestirChofer,TC,TUT,OPC,FPS,abrirOpciones,ahorro,KPI,MZ,ritmo,porHora,comer,zonaMus,SIM,LUZ,GER,EV5,PE,empezarSimulacro,empezarCorte,empezarGerente,simPausa,lineasJefaInv,PICK,CLIMA,CAMD,DESP,empezarPedido,llueve,toggleMini,get MINI(){return MINI},get ULT_OBJ(){return ULT_OBJ},CASINO,ESC3,ESC4,MENU_CASINO,BRK,togglePaneles,get PANELES(){return PANELES},GB,GBR,enGBreak,RELOJ,DIARIO,REP,get SLOT(){return SLOT},entrar,nuevoDia,diario,abrirLibreta,cercaPanol,subirRep,get AVISO(){return AVISO},pintarPartidas,mjKey,mjTap,opcionInv,lineasNPC};
+window.__bodega={PIA,camino17,percibir17,abrirMente17,ACC17,JEFA16,CHARLAS16,guionInicio14,libre14,MAQ15,huir14,enMaquina14,maquinasMov,PAME14,PAR14,Q14,INV14,CASA14,opcion14,crearQ14,bajarJ14,soltarVeh14,abrirConteo14,mjKey14,lineas14,YENNY_CASA,TEC_A_SALA,ubiCerca14,datos14,elegirPasillo14,GB_CHARLA,GRITOS,CHARLAS,relLineas,ENOJO,CH,SALUDO_SUP,DICHOS_SUP,DICHOS_JEFE,DICHOS_AZUL,GB,GB_ALT,guardar,CAR,BAT,DEV,PC,SELLOS,MICRO,PAX,FRAG,LIQ,CARGOS,MEDALLAS,abrirCarrera,abrirCurso,abrirDevol,abrirSello,empezarCaida,ZFRAG,SALA_BAT,MESON,CONT12,PARAD,velReloj,puedeAscender,ascender,opcionTrabajo,esFragil,nuevaGuia,choqueGrua,V12,MEDQ,tcPulsar,musTick,musicaIniciar,salida,TEMB,TEMPS,temporada,empezarTemblor,esCyber,CANC_NAV,CANC_PAT,FONDA,menuCasino,OPC_FILAS,REL,relLineas,cumpleDe,corazones,abrirAmigos,REL_IDS,drawFiesta,CARRO,MENU_CASINO,CANCIONES,MUSF,cancionAct,PART,LAMPS,neblina,musPaso,RES,cerrarTurno,abrirPartida,leerCodigo,codPartida,PATIO,get PASO_N(){return PASO_N},MUS,musPaso,SPRITES,frameAni,ESC,FOCOS,PREV,TEC,CH,REU,PASEO,map,SLOTS,MAQ,TRANSP_LIBRE,UNIDADES,CAMIONES,CUBI,poner,itemPend,LOCK,bloqueo,radioDe,opcionTrabajo,comprar,abrirTienda,get tiendaAbierta(){return tiendaAbierta},TIENDA,EV,Q4,GRUA_LIBRE,BOSS_POS,ENOJO,INB,WORK,SLOTS,ENC,CICLO,P,Q,Q2,Q3,get ens(){return ens},NPCS,accion,golpe,update,spawn,get dialog(){return dialog},kills,zonaDe,ganarXP,Q5,VASJ,get PERDIDAS(){return PERDIDAS},get MJ(){return MJ},CHOFERES,drawChofer,vestirChofer,TC,TUT,OPC,FPS,abrirOpciones,ahorro,KPI,MZ,ritmo,porHora,comer,zonaMus,SIM,LUZ,GER,EV5,PE,empezarSimulacro,empezarCorte,empezarGerente,simPausa,lineasJefaInv,PICK,CLIMA,CAMD,DESP,empezarPedido,llueve,toggleMini,get MINI(){return MINI},get ULT_OBJ(){return ULT_OBJ},CASINO,ESC3,ESC4,MENU_CASINO,BRK,togglePaneles,get PANELES(){return PANELES},GB,GBR,enGBreak,RELOJ,DIARIO,REP,get SLOT(){return SLOT},entrar,nuevoDia,diario,abrirLibreta,cercaPanol,subirRep,get AVISO(){return AVISO},pintarPartidas,mjKey,mjTap,opcionInv,lineasNPC};
 })();
 </script>
 </body>
